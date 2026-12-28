@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ocs.brief/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema","id","read_point","fixed_ids","text","refs","omitted","missing","ready"],
+  "properties": {
+    "schema": {"const":"ocs.brief/1"},
+    "id": {"type":"string","minLength":1},
+    "read_point": {"type":"string","minLength":1},
+    "fixed_ids": {"type":"array","uniqueItems":true,"items":{"enum":["FIX0","FIX1","FIX2","FIX3","FIX4"]},"contains":{"const":"FIX0"}},
+    "text": {"type":"string"},
+    "refs": {"type":"array","items":{"type":"string","minLength":1},"uniqueItems":true},
+    "omitted": {"type":"array","items":{"type":"string","minLength":1},"uniqueItems":true},
+    "missing": {"type":"array","items":{"type":"string","minLength":1},"uniqueItems":true},
+    "ready": {"type":"boolean"}
+  },
+  "if": {"properties":{"ready":{"const":true}}},
+  "then": {"properties":{"text":{"minLength":1},"missing":{"maxItems":0}}},
+  "else": {"properties":{"text":{"maxLength":0},"missing":{"minItems":1},"refs":{"maxItems":0}}}
+}

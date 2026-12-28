@@ -1,0 +1,325 @@
+{
+ "schema": "ocs-special/1",
+ "version": "1.0.0",
+ "source_ref": "gbii-cb-6.22.0/special.json@1.0.0：OCS 4.3 系列规则（ocs，OCS-v4.3-rules.pdf）+ Case Blue Rules v2.04（cb，Case-Blue-Rules-v2.04-12-2015.pdf；p1-2 说明本册同时适用于 Case Blue 与 GBII 的单独与联合剧本）",
+ "source": {
+  "origin": "本地规则索引 memory/local/rules.json.gz 的 ocs、cb 两份（页码为 PDF 页），memory/cli.py search 可按条号复查",
+  "method": "逐条人工摘录设施、工程、铁路与剧本特殊动作；数值只取条文原文，条文没写的一律放进 pending",
+  "verified": "条文原文已逐条对照索引；剧本书（CB Scenario Book 1/2）不在工程内，各剧本专有规则与用图未核",
+  "scenario_ids": "scenarios 的键是 CB 剧本书编号（cb p1 目录）：6.1、6.2、7.1–7.15。联合开局（如 7.1+7.2）没有单独键，按 all_scenarios 或待核处理",
+  "fact_keys": "when 里的键是宿主可见事实（source.facts），由宿主按所注条文判定后给出，缺则待核",
+  "costs": "SP 以 Token 计（unit=T），1 SP = 4T（ocs:3.3a p5）；account 为付费的补给堆，由请求参数 source 给出"
+ },
+ "unverified": [
+  {"what": "各剧本专有规则、所用图组、起止日期（6.1、6.2 的开局日期）", "need": "CB Scenario Book 1（6.1–7.9，目录见 cb p1）与 Scenario Book 2（7.10–7.15），工程与 vmods 目录下均无此 PDF"},
+  {"what": "可选规则是否选用（如 OCS 21.11）", "need": "启动交接包 rules.options（startup.package.Package.rules()['options']）"}
+ ],
+ "rules": [
+  {
+   "id": "rail_conversion", "operation": "rail_conversion", "domain": "rail",
+   "title": "铁路改轨（铁道工兵推进 Railhead）",
+   "rule_ref": "ocs:13.3f p29; ocs:13.3g p29; ocs:5.5b p9",
+   "source_ref": "cb:1.12b p6",
+   "all_scenarios": {"source_ref": "cb:1.12b p6 双方各用铁道工兵把铁路改为本方轨距（通则，不限剧本）"},
+   "actor": "phasing", "segments": ["movement"], "params": ["unit", "from", "to"],
+   "when": {"rail_repair_ready:{p.unit}": true, "enemy_zoc:{p.to}": false,
+            "rail_conversion_hex_allowed:{p.to}": true, "rail_conversion_quota_left:{p.unit}": true},
+   "costs": [],
+   "duration": {"kind": "permanent"},
+   "effects": [
+    {"kind": "network_edge", "target": "{p.to}", "params": {"network": "rail", "hexes": ["{p.from}", "{p.to}"], "open": true}},
+    {"kind": "railhead", "target": "{p.to}", "params": {"side": "{actor}"}}
+   ],
+   "choices": [],
+   "limits": [
+    {"text": "改轨不花 SP、不额外花 MP（ocs:13.3f B）", "ref": "ocs:13.3f p29"},
+    {"text": "敌 ZOC 内不能改轨，不可抵消（ocs:13.3f A）", "ref": "ocs:13.3f p29"},
+    {"text": "每个移动阶段最多改 4 格或当前 MA（取小）；须战斗模式或朝向战斗模式的 DG（ocs:13.3g D）", "ref": "ocs:13.3g p29"},
+    {"text": "本阶段刚改的格不能再用于铁路机动接力（ocs:13.3g A）", "ref": "ocs:13.3g p29"},
+    {"text": "不能从图外改轨（cb:1.4b）", "ref": "cb:1.4b p4"},
+    {"text": "德军 Railhead 在 1 Nov 41 前不能越过第聂伯河（EatG A14.02、B12.27）（cb:1.12f）", "ref": "cb:1.12e-f p7"},
+    {"text": "可选：RR Conversion Slowdown，每个铁道单位每回合只改 2 格，最多三个同格叠放（cb:8.4，选用与否看 rules.options）", "ref": "cb:8.4 p21"}
+   ]
+  },
+  {
+   "id": "hq_detrainable", "operation": "hq_detrainable", "domain": "engineering",
+   "title": "HQ 设下车点（自动能力）",
+   "rule_ref": "ocs:13.8c p31", "source_ref": "ocs:13.8c p31",
+   "all_scenarios": {"source_ref": "ocs:13.8c p31 系列通则；cb 规则书无修改（全书检索）"},
+   "actor": "phasing", "segments": ["movement", "reaction_move", "exploit_move"], "params": ["unit"],
+   "when": {"engineer_capable:{p.unit}": true, "hq_unit:{p.unit}": true, "functioning_rail_hex:{target}": true},
+   "costs": [],
+   "duration": {"kind": "instant"},
+   "effects": [{"kind": "detrainable", "target": "{target}", "params": {"while": "engineer_capable", "unit": "{p.unit}"}}],
+   "choices": [],
+   "limits": [{"text": "无 SP 费用；HQ 一旦不再具备工兵能力即失效（ocs:13.8c）", "ref": "ocs:13.8c p31"}]
+  },
+  {
+   "id": "engineer_bridging", "operation": "engineer_bridging", "domain": "engineering",
+   "title": "工兵架桥（自动能力）",
+   "rule_ref": "ocs:13.8b p31", "source_ref": "ocs:13.8b p31; cb:1.1b p2; cb:1.1e p2; cb:1.1f-g p3",
+   "all_scenarios": {"source_ref": "ocs:13.8b p31 系列通则；cb:1.1b/1.1e/1.1f/1.1g 只限定可架设的河湖（全剧本通用）"},
+   "actor": "phasing", "segments": ["movement", "reaction_move", "exploit_move"], "params": ["unit"],
+   "when": {"engineer_capable:{p.unit}": true},
+   "costs": [],
+   "duration": {"kind": "instant"},
+   "effects": [{"kind": "bridging", "target": "{target}", "params": {"major_river": "minor_river", "minor_river": "none", "unit": "{p.unit}"}}],
+   "choices": [],
+   "limits": [
+    {"text": "大河格边降为小河费用，小河格边降为不加费；无 SP 费用；只惠及进出该工兵格的友军；不改战斗地形修正（ocs:13.8b）", "ref": "ocs:13.8b p31"},
+    {"text": "未冰冻的伏尔加级河流（含 Ice Pak）HQ 不能架桥（cb:1.1b）；沼泽、小湖、大湖不能架桥（cb:1.1e-g）", "ref": "cb:1.1b p2; cb:1.1e p2; cb:1.1f-g p3"}
+   ]
+  },
+  {
+   "id": "pontoon_bridge", "operation": "pontoon_bridge", "domain": "engineering",
+   "title": "苏军浮桥单位架桥",
+   "rule_ref": "ocs:13.8b p31", "source_ref": "cb:3.5h p12",
+   "all_scenarios": {"source_ref": "cb:3.5h p12 苏军特殊规则（通则，不限剧本）"},
+   "actor": ["Allied"], "segments": ["movement", "reaction_move", "exploit_move"], "params": ["unit"],
+   "when": {"pontoon_unit:{p.unit}": true, "combat_side_up:{p.unit}": true},
+   "costs": [],
+   "duration": {"kind": "instant"},
+   "effects": [{"kind": "bridging", "target": "{target}", "params": {"all_river_hexsides": "none", "volga": true, "unit": "{p.unit}"}}],
+   "choices": [],
+   "pending": [{"field": "costs", "need": "cb:3.5h p12 没写浮桥是否花 SP（HQ 架桥 ocs:13.8b 明写无费用，浮桥条文未写）；需 Case Blue 勘误或规则问答确认"}],
+   "limits": [{"text": "须战斗模式或 DG（战斗面朝上）；完全抵消所架河流费用，含伏尔加（含 Ice Pak）；不抵消战斗地形；移动阶段可翻到对岸（cb:3.5h）", "ref": "cb:3.5h p12"}]
+  },
+  {
+   "id": "hedgehog_build", "operation": "hedgehog_build", "domain": "facility",
+   "title": "构筑/加固刺猬阵",
+   "rule_ref": "ocs:16.0b p38; ocs:13.8d p31", "source_ref": "ocs:16.0b p38; cb:3.5k p12",
+   "all_scenarios": {"source_ref": "ocs:16.0b p38 系列通则；cb:3.5k p12 只限苏军等级（全剧本通用）"},
+   "actor": "phasing", "segments": ["movement"], "params": ["unit", "source", "level"],
+   "when": {"can_construct:{p.unit}:{target}": true, "hedgehog_raised_this_turn:{target}": false,
+            "hedgehog_level_allowed:{target}:{p.level}": true},
+   "costs": [{"account": "{p.source}", "resource": "SP", "amount": 8, "unit": "T"}],
+   "duration": {"kind": "permanent"},
+   "effects": [{"kind": "facility_level", "target": "{target}", "params": {"facility": "hedgehog", "delta": 1, "max": 4}}],
+   "choices": [],
+   "limits": [
+    {"text": "费用 2 SP（= 8T）；1 RE 战斗模式且不移动的单位在本格建，或工兵能力单位按 13.8d 在 2 格内建（ocs:16.0b、13.8d）", "ref": "ocs:16.0b p38; ocs:13.8d p31"},
+    {"text": "每格每回合只升一级；最高 4 级（ocs:16.0a-b）", "ref": "ocs:16.0a-b p38"},
+    {"text": "苏军在 EatG 与 CB 图区只能建 1–2 级，直到德军越过 EatG C7.26–C46.07 段顿河；塞瓦斯托波尔（F17.04）5 格内不限（cb:3.5k）", "ref": "cb:3.5k p12"},
+    {"text": "非工兵单位 DG 时不能建（ocs:5.10e）；可选 21.11a：2 级以上须工兵能力单位", "ref": "ocs:5.10e p11; ocs:21.11a p44"}
+   ]
+  },
+  {
+   "id": "hedgehog_reduce", "operation": "hedgehog_reduce", "domain": "facility",
+   "title": "拆减本方刺猬阵",
+   "rule_ref": "ocs:16.0c p38; ocs:13.8d p31", "source_ref": "ocs:16.0c p38; cb:4.3 p12",
+   "all_scenarios": {"source_ref": "ocs:16.0c p38 系列通则；cb:4.3 p12 只规定苏军防线不能被消灭"},
+   "actor": "phasing", "segments": ["movement"], "params": ["unit"],
+   "when": {"can_construct:{p.unit}:{target}": true, "hedgehog_lowered_this_turn:{target}": false,
+            "hedgehog_reducible:{target}": true},
+   "costs": [],
+   "duration": {"kind": "permanent"},
+   "effects": [{"kind": "facility_level", "target": "{target}", "params": {"facility": "hedgehog", "delta": -1, "min": 0}}],
+   "choices": [],
+   "limits": [
+    {"text": "无 SP 费用；每格每回合只降一级；降到 1 级以下即移除（ocs:16.0c）", "ref": "ocs:16.0c p38"},
+    {"text": "GBII 图上印刷的 1 级刺猬阵（苏军防线）不能被消灭（cb:4.3，GBII 图在用时）", "ref": "cb:4.3 p12"}
+   ]
+  },
+  {
+   "id": "airbase_build", "operation": "airbase_build", "domain": "facility",
+   "title": "修建/扩建机场",
+   "rule_ref": "ocs:15.3 p38; ocs:13.8d p31", "source_ref": "ocs:15.3 p38; cb:3.5f p11",
+   "all_scenarios": {"source_ref": "ocs:15.3 p38 系列通则；cb 规则书只补充 1941 年 Worker Alert 单位也可建机场（cb:3.5f）"},
+   "actor": "phasing", "segments": ["movement"], "params": ["unit", "source"],
+   "when": {"can_construct:{p.unit}:{target}": true, "airbase_raised_this_turn:{target}": false,
+            "airbase_below_max:{target}": true},
+   "costs": [{"account": "{p.source}", "resource": "SP", "amount": 4, "unit": "T"}],
+   "duration": {"kind": "permanent"},
+   "effects": [{"kind": "facility_level", "target": "{target}", "params": {"facility": "airbase", "delta": 1, "max": 3}}],
+   "choices": [],
+   "limits": [
+    {"text": "费用 1 SP（= 4T）；只能由工兵能力单位按 13.8d 施工；每回合升一级；最高 3 级（ocs:15.3）", "ref": "ocs:15.3 p38"},
+    {"text": "一格只能有一个机场（ocs:15.0a）；建成即可在本阶段使用（ocs:13.8d）", "ref": "ocs:15.0a p37; ocs:13.8d p31"}
+   ]
+  },
+  {
+   "id": "airbase_reduce", "operation": "airbase_reduce", "domain": "facility",
+   "title": "拆减本方机场",
+   "rule_ref": "ocs:15.4 p38", "source_ref": "ocs:15.4 p38",
+   "all_scenarios": {"source_ref": "ocs:15.4 p38 系列通则；cb 规则书无修改（全书检索）"},
+   "actor": "phasing", "segments": ["movement"], "params": ["unit"],
+   "when": {"can_construct:{p.unit}:{target}": true, "airbase_reduced_this_phase:{target}": false,
+            "airbase_above_min:{target}": true},
+   "costs": [],
+   "duration": {"kind": "permanent"},
+   "effects": [{"kind": "facility_level", "target": "{target}", "params": {"facility": "airbase", "delta": -1, "min": 1}}],
+   "choices": [],
+   "limits": [{"text": "无 SP 费用；1 RE 战斗模式不移动或工兵能力单位；每阶段只降一次；不低于 1 级（ocs:15.4）", "ref": "ocs:15.4 p38"}]
+  },
+  {
+   "id": "air_strip_build", "operation": "air_strip_build", "domain": "facility",
+   "title": "修建简易机场（Air Strip）",
+   "rule_ref": "ocs:15.2 p37", "source_ref": "ocs:15.2 p37",
+   "all_scenarios": {"applies": false, "source_ref": "ocs:15.2 p37 只在游戏专规明文允许时可建；cb v2.04 规则书全书无 Air Strip 条文（本地索引全文检索），本游戏不适用"}
+  },
+  {
+   "id": "port_repair", "operation": "port_repair", "domain": "facility",
+   "title": "修复港口一次命中",
+   "rule_ref": "ocs:19.0d p42; ocs:13.8d p31", "source_ref": "ocs:19.0d p42",
+   "all_scenarios": {"source_ref": "ocs:19.0d p42 系列通则；cb:1.7、1.1i 只规定港口可用条件，不改修复"},
+   "actor": "phasing", "segments": ["movement"], "params": ["unit", "source"],
+   "when": {"engineer_capable:{p.unit}": true, "can_construct:{p.unit}:{target}": true,
+            "port_has_hits:{target}": true, "port_repaired_this_turn:{target}": false},
+   "costs": [{"account": "{p.source}", "resource": "SP", "amount": 4, "unit": "T"}],
+   "duration": {"kind": "permanent"},
+   "effects": [{"kind": "port_hits", "target": "{target}", "params": {"delta": -1, "min": 0}}],
+   "choices": [],
+   "limits": [{"text": "每个工兵能力单位修 1 次命中，费用 1 SP（= 4T）；每港每回合只修 1 次（ocs:19.0d）", "ref": "ocs:19.0d p42"}]
+  },
+  {
+   "id": "port_repair_small", "operation": "port_repair_small_port", "domain": "facility",
+   "title": "小港口修复减费（可选规则 21.11b）",
+   "rule_ref": "ocs:21.11b p44", "source_ref": "ocs:21.11b p44",
+   "all_scenarios": {"source_ref": "ocs:21.11b p44 可选规则，是否适用取决于选用的可选规则而非剧本"},
+   "pending": [{"field": "applies", "need": "启动交接包 rules.options 是否选用 OCS 21.11（Construction - B）；选用时费用为港口当前容量（< 1 SP 时），按港口当前容量由宿主给出"}]
+  },
+  {
+   "id": "port_damage", "operation": "port_damage", "domain": "facility",
+   "title": "自毁港口（加 1 次命中）",
+   "rule_ref": "ocs:19.0c p42; ocs:13.8d p31", "source_ref": "ocs:19.0c p42",
+   "all_scenarios": {"source_ref": "ocs:19.0c p42 系列通则；cb 规则书无修改（全书检索）"},
+   "actor": "phasing", "segments": ["movement"], "params": ["unit"],
+   "when": {"can_construct:{p.unit}:{target}": true, "port_damaged_voluntarily_this_turn:{target}": false,
+            "port_hits_below_max:{target}": true},
+   "costs": [],
+   "duration": {"kind": "permanent"},
+   "effects": [{"kind": "port_hits", "target": "{target}", "params": {"delta": 1, "max": 4}}],
+   "choices": [],
+   "limits": [{"text": "1 RE 战斗模式不移动的单位或工兵；无费用；每回合最多 1 次；累计不超过 4 次命中（ocs:19.0b-c）", "ref": "ocs:19.0b-c p42"}]
+  },
+  {
+   "id": "fortress_declare", "operation": "fortress_declare", "domain": "scenario",
+   "title": "轴心宣布要塞",
+   "rule_ref": "ocs:12.0 p22", "source_ref": "cb:2.4 p8",
+   "all_scenarios": {"source_ref": "cb:2.4 p8 轴心特殊规则（通则，不限剧本）"},
+   "actor": ["Axis"],
+   "segments": ["turn_open", "weather", "initiative", "player_open", "refit", "reinforcement", "breakout", "movement",
+                "air_naval_barrage", "supply", "reaction_move", "reaction_fire", "artillery", "combat", "exploit_move",
+                "exploit_fire", "exploit_combat", "cleanup", "turn_end"],
+   "params": [],
+   "when": {"out_of_trace:{target}": true, "fortress_city_within_10:{target}": true},
+   "costs": [],
+   "effects": [{"kind": "fortress", "target": "{target}", "params": {"radius": 10, "benefits": ["no_forced_internal_replenish", "artillery_internal_stocks", "one_free_fighter_refit_per_base", "free_defensive_combat_supply"]}}],
+   "choices": [],
+   "pending": [{"field": "duration", "need": "cb:2.4 p8 规定恢复补给线时要塞即终止（事件触发），ocs-special/1 的 duration 只支持固定时点；需宿主按补给判定结束"}],
+   "limits": [{"text": "宣布时可向断补 HQ 发放 Kor Bn（每 HQ 一个）等细节见 cb:2.4", "ref": "cb:2.4 p8"}]
+  },
+  {
+   "id": "unfinished_rr", "operation": "unfinished_rr_complete", "domain": "rail",
+   "title": "苏军宣布未完工铁路通车",
+   "rule_ref": "ocs:13.3 p28", "source_ref": "cb:1.12i p7",
+   "actor": ["Allied"], "segments": ["movement"], "params": [],
+   "when": {"date_on_or_after:1942-11-01": true},
+   "costs": [],
+   "duration": {"kind": "permanent"},
+   "effects": [{"kind": "rail_segment_open", "target": "H48.11~K43.24", "params": {"hexes": 23}}],
+   "choices": [],
+   "scenarios": {},
+   "pending": [
+    {"field": "segments", "need": "cb:1.12i p7 只写“anytime on or after 1 Nov 42”，未限定阶段"},
+    {"field": "effects", "need": "Baschagovskaya (H48.11)–Cherninsk (K43.24) 之间 23 个铁路格的格号；hexes.json 未数字化 CB 图（gaps.json rail-network）"}
+   ],
+   "limits": [{"text": "通车前 23 个铁路格双方都不能用（cb:1.12i）", "ref": "cb:1.12i p7"}],
+   "scenario_need": "各剧本是否用 CB 图 H/K、起止日期（CB Scenario Book 1/2）"
+  },
+  {
+   "id": "captured_rolling_stock", "operation": "captured_rolling_stock", "domain": "rail",
+   "title": "德军缴获苏轨机车（Bryansk/Krasnograd/Melitopol）",
+   "rule_ref": "ocs:13.2 p27", "source_ref": "cb:2.6f p9",
+   "actor": ["Axis"], "params": ["city"],
+   "when": {"first_axis_entry:{p.city}": true},
+   "costs": [],
+   "effects": [{"kind": "spawn_transport", "target": "{p.city}", "params": {"gauge": "soviet", "capacity_by_city": {"Bryansk": "2T", "Krasnograd (EatG A20.14)": "1 SP", "Melitopol (CB F43.32)": "1 SP"}}}],
+   "choices": [],
+   "scenarios": {
+    "7.1": {"applies": true, "source_ref": "cb:2.6f p9 机车在 1 Feb 42 增援阶段前存在；cb p1 目录 7.1 起于 1 Oct 41"},
+    "7.2": {"applies": true, "source_ref": "cb:2.6f p9 机车在 1 Feb 42 增援阶段前存在；cb p1 目录 7.2 起于 1 Oct 41"},
+    "7.3": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.3 起于 5 June 42"},
+    "7.4": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.4 起于 5 June 42"},
+    "7.5": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.5 起于 29 June 42"},
+    "7.6": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.6 起于 29 June 42"},
+    "7.7": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.7 起于 8 July 42"},
+    "7.8": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.8 起于 8 July 42"},
+    "7.9": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.9 起于 26 July 42"},
+    "7.10": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.10 起于 19 Nov 42"},
+    "7.11": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.11 起于 19 Nov 42"},
+    "7.12": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.12 起于 19 Nov 42"},
+    "7.13": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.13 起于 29 Jan 43"},
+    "7.14": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.14 起于 29 Jan 43"},
+    "7.15": {"applies": false, "source_ref": "cb:2.6f p9 1 Feb 42 增援阶段全部移出；cb p1 目录 7.15 起于 29 Jan 43"}
+   },
+   "pending": [
+    {"field": "segments", "need": "cb:2.6f p9 只写“首次有德军单位进入”，未限定阶段（是否含战斗推进）"},
+    {"field": "duration", "need": "到期为 1 Feb 42 增援阶段（cb:2.6f p9）；回合号要由剧本起始日与回合日期表折算，SoP 节点取决于该回合先手，ocs-special/1 的 until 需固定节点"}
+   ],
+   "limits": [{"text": "只能在苏轨铁路格移动、装卸须在可下车格、不用燃料、不受天气影响；苏军单位进入即毁（cb:2.6f）", "ref": "cb:2.6f p9"}],
+   "scenario_need": "6.1、6.2 的开局日期（CB Scenario Book 1）"
+  },
+  {
+   "id": "partisan_rail_interdiction", "operation": "partisan_rail_interdiction", "domain": "rail",
+   "title": "游击队铁路袭扰（GBII）",
+   "rule_ref": "ocs:13.3 p28", "source_ref": "cb:4.4 p12-13",
+   "actor": ["Allied"], "segments": ["movement"], "params": ["source"],
+   "when": {"partisan_hex_ok:{target}": true, "rail_hex:{target}": true},
+   "costs": [{"account": "{p.source}", "resource": "partisan_attack", "amount": 1, "unit": "marker"}],
+   "effects": [{"kind": "rail_cost_multiplier", "target": "{target}", "params": {"factor": 2, "trace_supply_unaffected": true}}],
+   "choices": [],
+   "scenarios": {},
+   "pending": [{"field": "duration", "need": "cb:4.4 p12 规定袭扰持续到当月月末；ocs-special/1 的 until 需固定回合，需宿主按日历把月末折成回合与节点"}],
+   "limits": [
+    {"text": "每月可用次数按苏军到达表（OOA）；在 GBII 图任一沼泽或重林格 10 格内；不影响追踪补给，铁路运力费用加倍（cb:4.4 #1）", "ref": "cb:4.4 p12"},
+    {"text": "莫斯科陷落后不再有游击队袭扰（cb:4.7b）", "ref": "cb:4.7b p13"}
+   ],
+   "scenario_need": "GBII 特殊规则只在 GBII 图在用时适用（cb:4.0 p12）；各剧本用图与 OOA 游击队配额见 CB Scenario Book 1/2 与 OOA，工程内未有"
+  },
+  {
+   "id": "rail_move", "operation": "rail_move", "domain": "transport",
+   "title": "铁路机动（交 G）",
+   "rule_ref": "ocs:13.3 p28; ocs:13.3b-e p28", "source_ref": "cb:1.12a p6; cb:1.12e p7; cb:1.4b p4",
+   "all_scenarios": {"source_ref": "ocs:13.3 p28 系列通则；cb:1.12a/1.12e 规定分图组铁路运力与路段连通"}
+  },
+  {
+   "id": "blow_dump", "operation": "blow_dump", "domain": "supply",
+   "title": "炸毁补给堆（交 G）",
+   "rule_ref": "ocs:12.11a p27", "source_ref": "ocs:12.11a p27",
+   "all_scenarios": {"source_ref": "ocs:12.11a p27 系列通则；cb 规则书无修改（全书检索）"}
+  },
+  {
+   "id": "stalin_evacuate", "operation": "stalin_evacuate", "domain": "transport",
+   "title": "斯大林撤离（交 G）",
+   "rule_ref": "ocs:13.3 p28", "source_ref": "cb:4.5 p13",
+   "scenarios": {},
+   "scenario_need": "GBII 特殊规则只在 GBII 图在用时适用（cb:4.0 p12）；各剧本用图见 CB Scenario Book 1/2"
+  },
+  {
+   "id": "trainbusting", "operation": "trainbusting", "domain": "air",
+   "title": "铁路破袭（交 H）",
+   "rule_ref": "ocs:14.8 p35", "source_ref": "ocs:14.8 p35",
+   "all_scenarios": {"source_ref": "ocs:14.8 p35 系列通则；cb 规则书无修改"}
+  },
+  {
+   "id": "offmap_airlift", "operation": "offmap_supply_airlift", "domain": "air",
+   "title": "图外空运补给（交 H）",
+   "rule_ref": "ocs:14.9 p35", "source_ref": "cb:1.4a p4",
+   "all_scenarios": {"applies": false, "source_ref": "cb:1.4a p4 Off-Map Supply Airlift 双方都不可用"}
+  },
+  {
+   "id": "partisan_airbase_raid", "operation": "partisan_airbase_raid", "domain": "fire",
+   "title": "游击队袭击机场（交 H）",
+   "rule_ref": "ocs:10.0c p20", "source_ref": "cb:4.4 p12-13",
+   "scenarios": {},
+   "scenario_need": "GBII 特殊规则只在 GBII 图在用时适用（cb:4.0 p12）；各剧本用图见 CB Scenario Book 1/2"
+  },
+  {
+   "id": "dora_fire", "operation": "dora_fire", "domain": "fire",
+   "title": "多拉巨炮（交 H）",
+   "rule_ref": "ocs:10.0 p20", "source_ref": "cb:1.12h p7",
+   "all_scenarios": {"source_ref": "cb:1.12h p7 通则；算子是否在场看到达表"}
+  }
+ ]
+}

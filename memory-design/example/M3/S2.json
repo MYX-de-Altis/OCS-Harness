@@ -1,0 +1,29 @@
+{
+  "id": "S2",
+  "kind": "strategy",
+  "level": "M3",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "维持侧翼道路控制",
+  "links": [
+    "D2",
+    "ORDER"
+  ],
+  "data": {
+    "status": "active",
+    "direction": "D2",
+    "intent": "掩护主攻方向",
+    "limits": [
+      "守路兵力不得自行离岗"
+    ],
+    "reason": "控制侧翼入口",
+    "review_when": [
+      "桥头突破",
+      "侧翼增援抵达"
+    ]
+  }
+}

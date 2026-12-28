@@ -1,0 +1,30 @@
+{
+ "schema": "ocs-perception/triggers/1",
+ "note": "B20.25 桥头样例。facts 声明要盯的事实，triggers 把事实变化对到要唤醒的事项和要失效的计划",
+ "facts": [
+  {"name": "bridge.holder", "kind": "holder", "hex": "B20.25"},
+  {"name": "bridge.allied_units", "kind": "count", "hex": "B20.25", "side": "Allied", "category": "ground"},
+  {"name": "id162.hex", "kind": "unit_hex", "id": "1705647110738"},
+  {"name": "rd108.losses", "kind": "unit_state", "id": "1705647108017", "field": "losses"},
+  {"name": "axis.supply_T", "kind": "supply_T", "side": "Axis"},
+  {"name": "allied.dead", "kind": "dead", "side": "Allied"},
+  {"name": "phase", "kind": "phase"},
+  {"name": "ground.north", "kind": "weather", "region": "north"},
+  {"name": "bridge.odds", "kind": "odds", "hex": "B20.25", "side": "Axis"},
+  {"name": "id162.supplied", "kind": "supplied", "unit": "ID162"}
+ ],
+ "triggers": [
+  {"id": "bridge-taken", "fact": "bridge.holder", "when": {"op": "becomes", "value": "Axis"},
+   "wake": ["cross-armor"], "invalidate": ["L2:1"], "level": "L2", "text": "桥头易手，过河任务可以开始，回合计划需复核"},
+  {"id": "bridge-cleared", "fact": "bridge.allied_units", "when": {"op": "eq", "value": 0}, "wake": ["bridge"], "level": "L1",
+   "text": "桥头已无守军"},
+  {"id": "defender-hit", "fact": "rd108.losses", "when": {"op": "rise_by", "value": 1}, "wake": ["bridge"], "level": "L1",
+   "text": "守军减员，可重新评估是否突袭"},
+  {"id": "fuel-low", "fact": "axis.supply_T", "when": {"op": "drop_by", "value": 8}, "wake": ["supply-forward"],
+   "invalidate": ["L3:D1"], "level": "L3", "text": "本方在图补给一次减少 8T 以上"},
+  {"id": "mud", "fact": "ground.north", "when": {"op": "ne", "value": "dry"}, "invalidate": ["L4"], "level": "L4",
+   "text": "北区不再是 Dry，全盘时间表需复核"},
+  {"id": "odds-gone", "fact": "bridge.odds", "when": {"op": "changed"}, "wake": ["bridge"], "level": "L1",
+   "text": "桥头局部赔率变了"}
+ ]
+}

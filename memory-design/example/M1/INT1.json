@@ -1,0 +1,22 @@
+{
+  "id": "INT1",
+  "kind": "estimate",
+  "level": "M1",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 2,
+  "until": null,
+  "source": "demo:observation",
+  "title": "敌军可能从侧翼增援",
+  "links": [
+    "D1"
+  ],
+  "data": {
+    "observed": "上次观察到侧翼机动单位",
+    "inference": "可能支援桥头",
+    "confidence": "low",
+    "observed_at": 2,
+    "expires_on": "对方下一次移动或新观察"
+  }
+}

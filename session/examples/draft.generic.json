@@ -1,0 +1,24 @@
+{
+  "game_id": "TUN-2026a",
+  "title": "任意 OCS 模组的正式对局：不接记忆库，执行由玩家动手或其他执行器完成",
+  "game": "Tunisia2",
+  "mode": "formal",
+  "sides": ["Axis", "Allied"],
+  "seats": {
+    "Axis": {
+      "control": "harness",
+      "permission": "execute",
+      "delegated": ["loss", "retreat"],
+      "defaults": {"loss": "step"},
+      "authors": {"L2": "player"},
+      "budget": {"default": 3, "L1": 5},
+      "stop": {"turn": 1, "sop": 17}
+    },
+    "Allied": {"control": "opponent"}
+  },
+  "bindings": {"scenario": {"id": "5.1", "title": "Race for Tunis"}},
+  "rules": {"series": "OCS 4.3", "version": "ocs4.3+tunisia2-v1"},
+  "start": {"turn": 1, "sop": 0, "first": null},
+  "components": {"memory": {"enabled": false}, "executor": {"kind": "manual", "native_track": false}},
+  "visibility": {"hidden_information": false}
+}

@@ -1,0 +1,1440 @@
+{
+  "catalog": "vassal",
+  "note": "回合执行器 vassal/turn.py 的全部子命令，批次报价与对账。",
+  "defaults": {
+    "version": "1.0",
+    "group": "vassal",
+    "status": "available",
+    "source": {
+      "path": "vassal/turn.py",
+      "doc": "vassal/README.md"
+    },
+    "dice": "none",
+    "writes": [],
+    "compat": {
+      "rules": [
+        "OCS 4.3"
+      ],
+      "modules": [
+        {
+          "module": "gbii-cb-6.22.0",
+          "status": "verified",
+          "note": "VASSAL 3.7.12，无隐藏信息的存档"
+        }
+      ],
+      "runtime": [
+        "python",
+        "java",
+        "vassal",
+        "ocs_vassal_turn"
+      ]
+    },
+    "phases": {
+      "segments": "*",
+      "preconditions": []
+    },
+    "permissions": {
+      "roles": [
+        "player",
+        "model",
+        "scheduler",
+        "executor",
+        "reviewer",
+        "tool"
+      ],
+      "levels": "*",
+      "min_permission": "none",
+      "approval": "none"
+    },
+    "output": {
+      "format": "json"
+    },
+    "limits": []
+  },
+  "tools": [
+    {
+      "name": "turn.inspect",
+      "title": "读存档里的算子",
+      "summary": "按 ID、格号、名称、地图读取存档中的算子及其可识别状态，返回存档指纹和原生阶段。只读。",
+      "side_effect": "read",
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "description": "VSAV 路径"
+            },
+            "id": {
+              "type": "string"
+            },
+            "hex": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "map": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "module": {
+              "type": "string",
+              "description": "VMOD 路径，默认本机 GBII+CB"
+            },
+            "engine": {
+              "type": "string",
+              "description": "VASSAL 目录"
+            }
+          }
+        },
+        "example": {
+          "source": "input/start.vsav",
+          "hex": "B34.32"
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "sha256",
+            "phase",
+            "label",
+            "matches",
+            "counters"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string"
+            },
+            "matches": {
+              "type": "integer"
+            },
+            "counters": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "只读无隐藏信息的存档",
+        "base_art 只表示底图，当前面以 state 里已识别的字段为准",
+        "主客户端未保存的操作不在输入里"
+      ],
+      "uncovered": [
+        "正反面战力、AR、地形、ZOC 等规则属性不在输出里，见 turn.field"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "argv": [
+          {
+            "opt": "--module",
+            "param": "module"
+          },
+          {
+            "opt": "--engine",
+            "param": "engine"
+          },
+          "inspect",
+          "{source}",
+          {
+            "opt": "--id",
+            "param": "id"
+          },
+          {
+            "opt": "--hex",
+            "param": "hex"
+          },
+          {
+            "opt": "--name",
+            "param": "name"
+          },
+          {
+            "opt": "--map",
+            "param": "map"
+          },
+          {
+            "opt": "--limit",
+            "param": "limit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "turn.menu",
+      "title": "查算子的原生菜单",
+      "summary": "在隔离的 VASSAL 实例里列出一枚算子当前可用的原生右键命令名称和快捷键。不执行命令。",
+      "side_effect": "read",
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "id"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "module": {
+              "type": "string"
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        },
+        "example": {
+          "source": "input/start.vsav",
+          "id": "1705647106802"
+        }
+      },
+      "verification": {
+        "method": "none",
+        "detail": "直接取自原生引擎的回报，没有单独的比对"
+      },
+      "limits": [
+        "只列名称和快捷键，不说明命令的规则含义"
+      ],
+      "policy": {
+        "timeout_s": 300
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "argv": [
+          {
+            "opt": "--module",
+            "param": "module"
+          },
+          {
+            "opt": "--engine",
+            "param": "engine"
+          },
+          "menu",
+          "{source}",
+          "{id}"
+        ]
+      }
+    },
+    {
+      "name": "turn.apply",
+      "title": "提交原生动作批次",
+      "summary": "底层正式执行：把一批原生动作（移动、状态、标志、收支、整备、掷骰、查表、阶段、清理、检查点、续接）在存档副本上执行，发布 turn.vsav、turn.vlog 和 checkpoint，并独立回放比对。不校验规则前提、费用和资格。",
+      "side_effect": "execute",
+      "dice": "official",
+      "writes": [
+        {
+          "scope": "batch",
+          "target": "param:output",
+          "mode": "create_new",
+          "note": "新目录及同名 .journal；输入存档不改"
+        }
+      ],
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "fingerprint",
+            "text": "request.sha256 等于 source 的当前指纹",
+            "checked_by": "tool"
+          },
+          {
+            "id": "fresh_output",
+            "text": "新批次用新目录；同批重试保留原输入、目录和 .journal",
+            "checked_by": "tool"
+          },
+          {
+            "id": "authority",
+            "text": "批次内容已获授权，且不替对手做决定",
+            "checked_by": "scheduler"
+          },
+          {
+            "id": "public",
+            "text": "所有输入和结果会公开写入 VLOG，隐藏计划不得放入",
+            "checked_by": "caller"
+          }
+        ]
+      },
+      "permissions": {
+        "roles": [
+          "player",
+          "executor",
+          "scheduler"
+        ],
+        "levels": [
+          "L0"
+        ],
+        "min_permission": "execute",
+        "approval": "player"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "request",
+            "output"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "request": {
+              "description": "请求文件路径，或请求对象",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "sha256",
+                    "actions"
+                  ],
+                  "properties": {
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "actions": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "event",
+                          "action"
+                        ],
+                        "properties": {
+                          "event": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "enum": [
+                              "move",
+                              "set_state",
+                              "marker",
+                              "spend",
+                              "receive",
+                              "transfer",
+                              "refit",
+                              "roll",
+                              "lookup",
+                              "phase",
+                              "cleanup",
+                              "menu",
+                              "note",
+                              "checkpoint",
+                              "resume"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "output": {
+              "type": "string",
+              "minLength": 1,
+              "description": "新的批次目录"
+            },
+            "module": {
+              "type": "string"
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        },
+        "example": {
+          "source": "input/start.vsav",
+          "request": "input/request.json",
+          "output": "tmp/ocs-demo"
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "verification",
+            "vsav",
+            "vlog",
+            "events"
+          ]
+        }
+      },
+      "verification": {
+        "method": "native_replay",
+        "detail": "分别打开末档和回放日志，按 ID 比对全部棋子和堆的父堆、位置、原生状态，并逐步核对 SoP；不一致不发布"
+      },
+      "limits": [
+        "只执行给定动作，不计算规则前提、费用、次序和停止点",
+        "编辑标签、复制、删除、隐藏信息等菜单命令不支持",
+        "lookup 只查普通射击原表和 CRT",
+        "失败保留 journal，只能在原批次上恢复"
+      ],
+      "uncovered": [
+        "工程、铁路修复、港口海运、空投、海军等剧本专用动作没有专门结算"
+      ],
+      "policy": {
+        "timeout_s": 1800,
+        "retries": 0,
+        "idempotent": true,
+        "concurrency": {
+          "mode": "serial",
+          "key": [
+            "output"
+          ]
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "argv": [
+          {
+            "opt": "--module",
+            "param": "module"
+          },
+          {
+            "opt": "--engine",
+            "param": "engine"
+          },
+          "apply",
+          "{source}",
+          {
+            "param": "request",
+            "json_file": true
+          },
+          "{output}"
+        ]
+      }
+    },
+    {
+      "name": "turn.verify",
+      "title": "独立回放核验批次",
+      "summary": "对已发布的批次目录重新回放 VLOG，与 turn.vsav 逐件比对，核对指纹和逐步 SoP。只读。",
+      "side_effect": "read",
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "batch"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "description": "该批次的起点存档"
+            },
+            "batch": {
+              "type": "string",
+              "minLength": 1,
+              "description": "批次目录"
+            },
+            "module": {
+              "type": "string"
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        },
+        "example": {
+          "source": "input/start.vsav",
+          "batch": "tmp/ocs-demo"
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "status",
+            "states",
+            "steps",
+            "sop"
+          ]
+        }
+      },
+      "verification": {
+        "method": "native_replay",
+        "detail": "本工具就是核验手段"
+      },
+      "limits": [
+        "只证明末档与日志一致，不证明动作符合规则"
+      ],
+      "policy": {
+        "timeout_s": 900
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "argv": [
+          {
+            "opt": "--module",
+            "param": "module"
+          },
+          {
+            "opt": "--engine",
+            "param": "engine"
+          },
+          "verify",
+          "{source}",
+          "{batch}"
+        ]
+      }
+    },
+    {
+      "name": "turn.field",
+      "title": "区域盘面规则查询",
+      "summary": "按区域资料查询：时序与待决（next）、格（hex）、单位（unit）、路径与可达格（route）、补给（supply），以及对手回档的差异（compare）。只读，不替人接受回档。",
+      "side_effect": "read",
+      "source": {
+        "path": "vassal/turn.py",
+        "doc": "vassal/P0.md"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "input"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input": {
+              "description": "一项查询，或查询数组",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "op"
+                  ],
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "next",
+                        "hex",
+                        "unit",
+                        "route",
+                        "supply",
+                        "compare"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "op"
+                    ],
+                    "properties": {
+                      "op": {
+                        "enum": [
+                          "next",
+                          "hex",
+                          "unit",
+                          "route",
+                          "supply",
+                          "compare"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "profile": {
+              "type": "string",
+              "description": "区域资料，默认 vassal/sector.json"
+            },
+            "module": {
+              "type": "string"
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        },
+        "example": {
+          "source": "../../GB2/178_群档/7.1+2 2026 2nd ax N set.vsav",
+          "input": {
+            "op": "hex",
+            "hex": "B20.25"
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "sha256",
+            "results"
+          ]
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "默认区域资料只覆盖 B20.25 桥头及其补给走廊，其他区域须用 profile 另备资料",
+        "印刷数值、地形、空域来自人工标定的区域资料，不从整幅地图自动识别",
+        "局部无路不能解释为全图无路",
+        "route 只算机动，不承诺费用可付"
+      ],
+      "uncovered": [
+        "跨库拼付、Low/Exhausted 内部库存、全铁路网和延补队认证"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          {
+            "opt": "--module",
+            "param": "module"
+          },
+          {
+            "opt": "--engine",
+            "param": "engine"
+          },
+          "field",
+          "{source}",
+          "-",
+          {
+            "opt": "--profile",
+            "param": "profile"
+          }
+        ]
+      }
+    },
+    {
+      "name": "turn.resolve",
+      "title": "按参数结算并执行任务",
+      "summary": "正式执行：模型只给任务参数（参加者、目标、补给来源、双方已授权的选择），工具按规则核算前提、费用、掷骰和战果，编成原生动作执行并回放比对。缺少有权方的决定时停在待决并返回 WAIT。",
+      "side_effect": "execute",
+      "dice": "official",
+      "source": {
+        "path": "vassal/resolve.py",
+        "doc": "vassal/P0.md"
+      },
+      "writes": [
+        {
+          "scope": "batch",
+          "target": "param:output",
+          "mode": "create_new",
+          "note": "新目录及同名 .journal；骰记入 Batch_Dice.jsonl"
+        }
+      ],
+      "phases": {
+        "segments": [
+          "movement",
+          "reaction_move",
+          "exploit_move",
+          "supply",
+          "combat",
+          "exploit_combat",
+          "air_naval_barrage",
+          "artillery",
+          "reaction_fire",
+          "exploit_fire"
+        ],
+        "preconditions": [
+          {
+            "id": "fingerprint",
+            "text": "input.sha256 是 turn.field 返回的当前指纹",
+            "checked_by": "tool"
+          },
+          {
+            "id": "window",
+            "text": "任务类型属于当前阶段允许的类型",
+            "checked_by": "tool"
+          },
+          {
+            "id": "authority",
+            "text": "authority 按实际授权给出，只为有权方提供 decisions",
+            "checked_by": "scheduler"
+          },
+          {
+            "id": "no_test",
+            "text": "正式单不传 test、setup_phase、rolls",
+            "checked_by": "caller"
+          },
+          {
+            "id": "profile",
+            "text": "区域资料与当前剧本、天气、局面一致",
+            "checked_by": "caller"
+          }
+        ]
+      },
+      "permissions": {
+        "roles": [
+          "player",
+          "executor",
+          "scheduler"
+        ],
+        "levels": [
+          "L0"
+        ],
+        "min_permission": "execute",
+        "approval": "player"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "input",
+            "output"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input": {
+              "type": "object",
+              "required": [
+                "sha256",
+                "id",
+                "authority"
+              ],
+              "properties": {
+                "sha256": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "authority": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "op"
+                    ]
+                  }
+                },
+                "decisions": {
+                  "type": "object"
+                },
+                "answer": {}
+              }
+            },
+            "output": {
+              "type": "string",
+              "minLength": 1
+            },
+            "profile": {
+              "type": "string"
+            },
+            "module": {
+              "type": "string"
+            },
+            "engine": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "status",
+            "verification",
+            "pending",
+            "summary",
+            "output"
+          ]
+        }
+      },
+      "verification": {
+        "method": "native_replay",
+        "detail": "同 turn.apply；另有固定骰、随机骰、分方交接三组验收"
+      },
+      "limits": [
+        "默认区域资料只覆盖 B20.25 桥头",
+        "只支持常见的单一供应来源和已配置编队",
+        "一组参战者使用共同退路",
+        "不自行推进整回合，不更新记忆库",
+        "测试不能证明所有规则分支已经过原生验收"
+      ],
+      "uncovered": [
+        "跨库拼付",
+        "内部库存 Low/Exhausted",
+        "全铁路网和延补队认证",
+        "特殊俘获",
+        "分路撤退",
+        "部分混堆标志",
+        "航空自愿中止和特殊转场"
+      ],
+      "policy": {
+        "timeout_s": 1800,
+        "retries": 0,
+        "idempotent": true,
+        "concurrency": {
+          "mode": "serial",
+          "key": [
+            "output"
+          ]
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          {
+            "opt": "--module",
+            "param": "module"
+          },
+          {
+            "opt": "--engine",
+            "param": "engine"
+          },
+          "resolve",
+          "{source}",
+          "-",
+          "{output}",
+          {
+            "opt": "--profile",
+            "param": "profile"
+          }
+        ]
+      }
+    },
+    {
+      "name": "turn.calc",
+      "title": "CRT 与射击表计算（命令行）",
+      "summary": "原计算器口径：给定战力、AR、地形等固定输入，算赔率、列和战果分布。只读 JSON，不读存档，不消耗骰。与 analysis.calculate 是同一实现的命令行入口。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/combat.py",
+        "doc": "analysis_tools/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表"
+          }
+        ],
+        "runtime": [
+          "python",
+          "ocs_vassal_turn"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "table": {
+                      "enum": [
+                        "crt",
+                        "barrage",
+                        "air_barrage"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "table": {
+                        "enum": [
+                          "crt",
+                          "barrage",
+                          "air_barrage"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "table": "crt",
+            "mode": "overrun",
+            "att": 10,
+            "def": 24,
+            "ar_a": 4,
+            "ar_d": 2,
+            "terrain": "close",
+            "hedgehog": 1
+          }
+        }
+      },
+      "verification": {
+        "method": "golden",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "战力倍数、参与资格、移列由调用方核实后给出",
+        "模组专规和特例须另行核定",
+        "结果不能提交为正式骰"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          "calc",
+          "-"
+        ]
+      }
+    },
+    {
+      "name": "turn.probability",
+      "title": "事件战果概率（命令行）",
+      "summary": "对一件已确定参加者、支付方式和条件的事件，穷举各骰面得到战果分布。带 pending 时返回 WAIT，不为未决事项猜权重。与 analysis.evaluate 是同一实现的命令行入口。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/probability.py",
+        "doc": "analysis_tools/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表"
+          }
+        ],
+        "runtime": [
+          "python",
+          "ocs_vassal_turn"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "event"
+                  ],
+                  "properties": {
+                    "event": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "event"
+                    ],
+                    "properties": {
+                      "event": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "event": "hip_shoot",
+            "aircraft": [
+              12
+            ],
+            "damaged": [
+              6
+            ],
+            "shift": 0,
+            "joint": true
+          }
+        }
+      },
+      "verification": {
+        "method": "golden",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "不从存档推断国籍、射程、观察资格、敌方意愿或部队属性",
+        "概率是战果分布，不是任务成功率",
+        "评估止于分损、选项、退却和推进之前",
+        "模组专规和特例须另行核定"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/turn.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          "probability",
+          "-"
+        ]
+      }
+    },
+    {
+      "name": "vassal.quote",
+      "title": "批次报价",
+      "summary": "按规则数据和起点存档算一个批次要消耗、调拨多少补给（T），逐项给依据。算不出的项列为未报价，整份标 partial，不给总额。不掷骰，不写文件。",
+      "side_effect": "compute",
+      "source": {
+        "path": "vassal/quote.py",
+        "doc": "roles/integration/README.md"
+      },
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "executor",
+          "reviewer",
+          "tool"
+        ],
+        "levels": "*",
+        "min_permission": "none",
+        "approval": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "execlog",
+            "side",
+            "input"
+          ],
+          "properties": {
+            "execlog": {
+              "type": "string",
+              "minLength": 1,
+              "description": "执行账路径，起点存档按指纹从中定位"
+            },
+            "side": {
+              "type": "string",
+              "minLength": 1,
+              "description": "本席阵营"
+            },
+            "input": {
+              "type": "object",
+              "required": [
+                "instruction"
+              ],
+              "properties": {
+                "instruction": {
+                  "type": "object",
+                  "required": [
+                    "batch",
+                    "snapshot",
+                    "clock"
+                  ]
+                }
+              },
+              "description": "正式指令，含批次、起点存档指纹、时点"
+            },
+            "profile": {
+              "type": "string",
+              "description": "区域资料。参数单必需"
+            },
+            "pack": {
+              "type": "string",
+              "description": "数据包目录，取算子移动类型和存档读法"
+            }
+          }
+        },
+        "example": {
+          "execlog": "game/exec.sqlite",
+          "side": "Axis",
+          "profile": "vassal/sector.json",
+          "pack": "perception/packs/gbii-cb-6.22.0",
+          "input": {
+            "instruction": {
+              "id": "12-EXECUTE",
+              "item": "T1B",
+              "snapshot": "f81f7b6397aaa0c3a4fd155fefdc010c408112b879cf3277d2358541c538acca",
+              "clock": {
+                "turn": 1,
+                "sop": 7,
+                "first": "Axis"
+              },
+              "batch": [
+                {
+                  "event": "T1B.spend",
+                  "action": "spend",
+                  "side": "Axis",
+                  "source": "B18.26",
+                  "amount_T": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "schema",
+            "status",
+            "items",
+            "unpriced",
+            "others",
+            "basis"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "complete",
+                "partial"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "where",
+                  "what",
+                  "bucket",
+                  "T",
+                  "ref",
+                  "bound"
+                ],
+                "properties": {
+                  "bucket": {
+                    "enum": [
+                      "spend",
+                      "move"
+                    ]
+                  },
+                  "T": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "branches": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "when",
+                        "T",
+                        "ref"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "others": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "where",
+                  "what",
+                  "T",
+                  "side"
+                ]
+              }
+            },
+            "unpriced": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "where",
+                  "what",
+                  "why"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "总额只算本方补给 T，对方付的列在 others，不算架次、运力和损失",
+        "付款方式和来源由批次写明，来源是否够用、可达由 vassal/check.py 判定",
+        "排在战斗之后、带 when 或取决于选择和骰的项按上限占额度，标 bound，各种可能列在 branches"
+      ],
+      "uncovered": [
+        "设施炮击，设施表费用行登记之前（10.1b，规则数据缺 facility_table.cost）",
+        "内部储备状态没有基线时的恢复（12.10e）",
+        "启用选规 21.11b 时的港口修复（缺港口容量）",
+        "右键菜单代表的行动"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/quote.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          {
+            "opt": "--execlog",
+            "param": "execlog"
+          },
+          {
+            "opt": "--side",
+            "param": "side"
+          },
+          {
+            "opt": "--profile",
+            "param": "profile"
+          },
+          {
+            "opt": "--pack",
+            "param": "pack"
+          },
+          "quote",
+          "-"
+        ]
+      }
+    },
+    {
+      "name": "vassal.quote_reconcile",
+      "title": "报价与盘面对账",
+      "summary": "批次发布之后，比较报价、执行账里已发布的收付和起终点存档上本方补给总量的差，列出不符之处。只读。",
+      "side_effect": "read",
+      "source": {
+        "path": "vassal/quote.py",
+        "doc": "roles/integration/README.md"
+      },
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "executor",
+          "reviewer",
+          "tool"
+        ],
+        "levels": "*",
+        "min_permission": "none",
+        "approval": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "execlog",
+            "side",
+            "input"
+          ],
+          "properties": {
+            "execlog": {
+              "type": "string",
+              "minLength": 1,
+              "description": "执行账路径，起点存档按指纹从中定位"
+            },
+            "side": {
+              "type": "string",
+              "minLength": 1,
+              "description": "本席阵营"
+            },
+            "input": {
+              "type": "object",
+              "required": [
+                "instruction"
+              ],
+              "properties": {
+                "instruction": {
+                  "type": "object",
+                  "required": [
+                    "batch",
+                    "snapshot",
+                    "clock"
+                  ]
+                }
+              },
+              "description": "正式指令，含批次、起点存档指纹、时点"
+            },
+            "profile": {
+              "type": "string",
+              "description": "区域资料。参数单必需"
+            },
+            "pack": {
+              "type": "string",
+              "description": "数据包目录，取算子移动类型和存档读法"
+            }
+          }
+        },
+        "example": {
+          "execlog": "game/exec.sqlite",
+          "side": "Axis",
+          "profile": "vassal/sector.json",
+          "pack": "perception/packs/gbii-cb-6.22.0",
+          "input": {
+            "instruction": {
+              "id": "12-EXECUTE",
+              "item": "T1B",
+              "snapshot": "f81f7b6397aaa0c3a4fd155fefdc010c408112b879cf3277d2358541c538acca",
+              "clock": {
+                "turn": 1,
+                "sop": 7,
+                "first": "Axis"
+              },
+              "batch": [
+                {
+                  "event": "T1B.spend",
+                  "action": "spend",
+                  "side": "Axis",
+                  "source": "B18.26",
+                  "amount_T": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "schema",
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "match",
+                "explained",
+                "mismatch",
+                "unverified",
+                "unlanded"
+              ]
+            },
+            "differences": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "只对本方补给总量和来源位置，不核算子去向",
+        "缴获（9.14）单列在 captured，不与报价比",
+        "起点或终点存档已丢失时答 unverified"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "vassal/quote.py",
+        "stdout": "json",
+        "stdin": "input",
+        "argv": [
+          {
+            "opt": "--execlog",
+            "param": "execlog"
+          },
+          {
+            "opt": "--side",
+            "param": "side"
+          },
+          {
+            "opt": "--profile",
+            "param": "profile"
+          },
+          {
+            "opt": "--pack",
+            "param": "pack"
+          },
+          "reconcile",
+          "-"
+        ]
+      }
+    }
+  ]
+}

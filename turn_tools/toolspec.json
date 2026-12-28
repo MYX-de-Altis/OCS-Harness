@@ -1,0 +1,2028 @@
+{
+  "catalog": "turn_tools",
+  "defaults": {
+    "version": "1.0",
+    "status": "available",
+    "side_effect": "compute",
+    "writes": [],
+    "dice": "none",
+    "compat": {
+      "rules": [
+        "OCS 4.3"
+      ],
+      "modules": [
+        {
+          "module": "gbii-cb-6.22.0",
+          "status": "declared"
+        }
+      ],
+      "runtime": [
+        "python",
+        "jsonschema"
+      ]
+    },
+    "phases": {
+      "segments": "*",
+      "preconditions": [
+        {
+          "id": "scope",
+          "text": "宿主绑定当前视角、时点与可信投影",
+          "checked_by": "caller"
+        }
+      ]
+    },
+    "permissions": {
+      "roles": [
+        "tool",
+        "scheduler",
+        "reviewer",
+        "player"
+      ],
+      "levels": "*",
+      "min_permission": "none",
+      "approval": "none"
+    },
+    "verification": {
+      "method": "unit_test",
+      "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+    },
+    "limits": [
+      "只读计算。依赖宿主投影和已覆盖规则，禁止据此直接写盘"
+    ],
+    "source": {
+      "doc": "turn_tools/README.md"
+    },
+    "input": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "ctx": {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "const": "ocs.handoff/1"
+              },
+              "game_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "game": {
+                "type": "string",
+                "minLength": 1
+              },
+              "side": {
+                "type": "string",
+                "minLength": 1
+              },
+              "branch": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sides": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "actor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "viewer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mode": {
+                "enum": [
+                  "live",
+                  "trial"
+                ]
+              },
+              "permission": {
+                "enum": [
+                  "plan_only",
+                  "execute"
+                ]
+              },
+              "clock": {
+                "type": "object",
+                "properties": {
+                  "turn": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sop": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "first": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "turn",
+                  "sop",
+                  "first"
+                ],
+                "additionalProperties": false
+              },
+              "point": {
+                "enum": [
+                  "start",
+                  "after_event",
+                  "end"
+                ]
+              },
+              "instruction_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "snapshot": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "module_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scenario_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pack_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pack_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rules_rev": {
+                "type": "string",
+                "minLength": 1
+              },
+              "memory_seq": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "plans": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "item_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lineage": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "call_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "schema",
+              "game_id",
+              "game",
+              "side",
+              "branch",
+              "sides",
+              "actor",
+              "viewer",
+              "mode",
+              "permission",
+              "clock",
+              "point",
+              "instruction_id",
+              "snapshot",
+              "module_id",
+              "scenario_id",
+              "pack_id",
+              "pack_version",
+              "rules_rev",
+              "memory_seq",
+              "plans"
+            ],
+            "additionalProperties": false
+          },
+          "args": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ctx",
+          "args"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "output": {
+      "format": "json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "coverage": {
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ]
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "path": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    ]
+                  }
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "path",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "coverage",
+          "gaps",
+          "evidence",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "invoke": {
+      "kind": "python",
+      "module": "turn_tools",
+      "sys_path": ".",
+      "pass": "kwargs"
+    }
+  },
+  "tools": [
+    {
+      "name": "transport.network",
+      "group": "transport",
+      "title": "运输路径与瓶颈",
+      "summary": "按同单位运力、共享池和已预留量搜索单批路线",
+      "source": {
+        "path": "turn_tools/transport.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "destination": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "enum": [
+                    "road",
+                    "rail"
+                  ]
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reserved": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "required": [
+                "origin",
+                "destination",
+                "kind",
+                "amount",
+                "unit",
+                "reserved"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "reachable": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "edges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "from": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "to": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "capacity": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "remaining": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "from",
+                      "to",
+                      "capacity",
+                      "remaining"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "bottlenecks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "reachable",
+                "edges",
+                "bottlenecks"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "transport_network"
+      }
+    },
+    {
+      "name": "scenario.weather",
+      "group": "scenario",
+      "title": "天气查表",
+      "summary": "查已有天气骰，缺骰时仅提出请求",
+      "source": {
+        "path": "turn_tools/scenario.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                "zone": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rolls": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "zone",
+                "rolls"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "ground": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "flight": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "next_roll": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "purpose": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "table_ref": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "purpose",
+                        "table_ref"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "effects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "target": {},
+                      "params": {
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "target",
+                      "params"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "ground",
+                "flight",
+                "next_roll",
+                "effects"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "scenario_weather"
+      }
+    },
+    {
+      "name": "scenario.arrivals",
+      "group": "scenario",
+      "title": "到期与未来事项",
+      "summary": "合并剧本日程和返回队列，按来源去重",
+      "source": {
+        "path": "turn_tools/scenario.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                "side": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fulfilled": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "returns": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "side": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "due": {
+                        "type": "object",
+                        "properties": {
+                          "turn": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "sop": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "turn",
+                          "sop"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "entity_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "amount": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "entry_options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "side",
+                      "due",
+                      "entity_ids",
+                      "amount",
+                      "unit",
+                      "entry_options"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "side",
+                "fulfilled",
+                "returns"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "due": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "side": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "due": {
+                        "type": "object",
+                        "properties": {
+                          "turn": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "sop": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "turn",
+                          "sop"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "entity_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "amount": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "entry_options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "side",
+                      "due",
+                      "entity_ids",
+                      "amount",
+                      "unit",
+                      "entry_options"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "future": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "side": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "due": {
+                        "type": "object",
+                        "properties": {
+                          "turn": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "sop": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "turn",
+                          "sop"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "entity_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "amount": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "entry_options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "side",
+                      "due",
+                      "entity_ids",
+                      "amount",
+                      "unit",
+                      "entry_options"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "due",
+                "future"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "scenario_arrivals"
+      }
+    },
+    {
+      "name": "scenario.special",
+      "group": "scenario",
+      "title": "特殊动作",
+      "summary": "按剧本实例、资格和可用额度返回费用与效果",
+      "source": {
+        "path": "turn_tools/scenario.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "entity_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "target": {},
+                "params": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "operation",
+                "entity_ids",
+                "target",
+                "params"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "eligible": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "costs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "account": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "resource": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "amount": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "account",
+                      "resource",
+                      "amount",
+                      "unit"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "effects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "target": {},
+                      "params": {
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "target",
+                      "params"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "choices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "actor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "choice": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "ref": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {}
+                      }
+                    },
+                    "required": [
+                      "actor",
+                      "choice",
+                      "ref",
+                      "options"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "pending": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "field",
+                      "need"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "eligible",
+                "costs",
+                "effects",
+                "choices"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "scenario_special"
+      }
+    },
+    {
+      "name": "scenario.specials",
+      "group": "scenario",
+      "title": "特殊动作适用表",
+      "summary": "按选定剧本列出工程、设施、铁路及专规动作的适用性、依据、费用、持续时点、效果与负责包",
+      "source": {
+        "path": "turn_tools/special_rules.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "operations"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "scenario_id": {
+                  "type": "string"
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "operation": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "domain": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "owner": {
+                        "enum": [
+                          "F",
+                          "G",
+                          "H",
+                          null
+                        ]
+                      },
+                      "handoff": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "applies": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "window_open": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "basis": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "actor": {},
+                      "segments": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "costs": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      },
+                      "duration": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "effects": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      },
+                      "choices": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      },
+                      "pending": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "field",
+                            "need"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "operation",
+                      "domain",
+                      "owner",
+                      "handoff",
+                      "applies",
+                      "window_open",
+                      "basis",
+                      "actor",
+                      "segments",
+                      "costs",
+                      "duration",
+                      "effects",
+                      "choices"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "scenario_id",
+                "rules"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "scenario_specials"
+      }
+    },
+    {
+      "name": "actions.legal",
+      "group": "actions",
+      "title": "合法候选",
+      "summary": "按当前行动方、预留账和原生盘面复核实例",
+      "source": {
+        "path": "turn_tools/legal.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "entity_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {}
+                },
+                "reservations": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "required": [
+                "item_id",
+                "operations",
+                "entity_ids",
+                "targets",
+                "reservations"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "item_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "op": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "entity_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "target": {},
+                      "costs": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "account": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "resource": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "amount": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "unit": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "account",
+                            "resource",
+                            "amount",
+                            "unit"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "requires": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "rule_refs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "batch": {
+                        "oneOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object"
+                            },
+                            "minItems": 1
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "tasks",
+                              "authority"
+                            ]
+                          }
+                        ]
+                      },
+                      "actor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "owner": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "window": {
+                        "type": "object",
+                        "properties": {
+                          "turn": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "sop": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "segment": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "segments": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "ref": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "turn",
+                          "sop",
+                          "segment",
+                          "segments",
+                          "ref"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "missing": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "notices": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "item_id",
+                      "op",
+                      "entity_ids",
+                      "target",
+                      "costs",
+                      "requires",
+                      "rule_refs",
+                      "batch",
+                      "actor",
+                      "owner",
+                      "window",
+                      "missing"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "excluded": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "reason",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "candidates",
+                "excluded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "actions_legal"
+      }
+    },
+    {
+      "name": "phase.survey",
+      "group": "phase",
+      "title": "阶段清点",
+      "summary": "按当前节点与待决事件重读阶段应办项",
+      "source": {
+        "path": "turn_tools/phase.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "object",
+                  "properties": {
+                    "sop": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "sop"
+                  ],
+                  "additionalProperties": true
+                },
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object"
+                  }
+                },
+                "pending": {
+                  "anyOf": [
+                    {
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "row",
+                "items",
+                "pending"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "events": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "facts": {
+                  "type": "object"
+                },
+                "invalidate": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "pending": {
+                  "anyOf": [
+                    {
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "obligations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "item_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "actor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "enum": [
+                          "mandatory",
+                          "optional",
+                          "waiver_required",
+                          "pending"
+                        ]
+                      },
+                      "window": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "source_ref": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "item_id",
+                      "actor",
+                      "kind",
+                      "window",
+                      "source_ref"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "items",
+                "events",
+                "facts",
+                "invalidate",
+                "pending",
+                "obligations"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "phase_survey"
+      }
+    },
+    {
+      "name": "phase.close",
+      "group": "phase",
+      "title": "阶段查漏",
+      "summary": "按受信来源独立重算并审查放弃、延期和遗漏",
+      "source": {
+        "path": "turn_tools/phase.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "object",
+                  "properties": {
+                    "sop": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "sop"
+                  ],
+                  "additionalProperties": true
+                },
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object"
+                  }
+                },
+                "unresolved": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "obligations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "item_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "actor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "enum": [
+                          "mandatory",
+                          "optional",
+                          "waiver_required",
+                          "pending"
+                        ]
+                      },
+                      "window": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "source_ref": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "item_id",
+                      "actor",
+                      "kind",
+                      "window",
+                      "source_ref"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "waivers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "actor": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "event_id": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "actor",
+                      "event_id"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "row",
+                "items",
+                "unresolved",
+                "obligations",
+                "waivers"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "events": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "facts": {
+                  "type": "object"
+                },
+                "invalidate": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "resolve": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "enum": [
+                      "done",
+                      "dropped",
+                      "deferred",
+                      "failed"
+                    ]
+                  }
+                },
+                "missing": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "why": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "why"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "items",
+                "events",
+                "facts",
+                "invalidate",
+                "resolve",
+                "missing"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "phase_close"
+      }
+    },
+    {
+      "name": "rules.verify",
+      "group": "rules",
+      "title": "独立规则验收",
+      "summary": "按双快照、声明与事件核对窗口、资格、费用和结果",
+      "source": {
+        "path": "turn_tools/verify.py"
+      },
+      "input": {
+        "schema": {
+          "properties": {
+            "args": {
+              "type": "object",
+              "properties": {
+                "before": {
+                  "type": "object"
+                },
+                "after": {
+                  "type": "object"
+                },
+                "declaration": {
+                  "type": "object"
+                },
+                "receipt": {
+                  "type": "object"
+                },
+                "rule_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "before",
+                "after",
+                "declaration",
+                "receipt",
+                "rule_refs"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "verdict": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "unknown"
+                  ]
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "rule_ref": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "verdict": {
+                        "enum": [
+                          "pass",
+                          "fail",
+                          "unknown"
+                        ]
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "rule_ref",
+                      "verdict",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "verdict",
+                "checks"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "invoke": {
+        "function": "rules_verify"
+      }
+    }
+  ]
+}

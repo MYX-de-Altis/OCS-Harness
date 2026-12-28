@@ -1,0 +1,40 @@
+{
+  "id": "A1",
+  "kind": "execution",
+  "level": "M0",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 4,
+  "until": null,
+  "source": "demo:batch-01",
+  "title": "攻方已支付，守方待决",
+  "links": [
+    "T1B"
+  ],
+  "data": {
+    "task": "T1B",
+    "action": "overrun",
+    "step": "defender_supply",
+    "checkpoint_ref": "state/checkpoint_excerpt.json",
+    "group_at_phase_start": [
+      "U1"
+    ],
+    "moving": [
+      "U1"
+    ],
+    "remaining_mp_half_points": 4,
+    "spent_mp_half_points": 6,
+    "completed_events": [
+      "T1.OR1.pay"
+    ],
+    "resume_event": "T1.OR1.pause",
+    "roll_events": [],
+    "rule_topics": [
+      "overrun",
+      "combat_order",
+      "combat_supply",
+      "internals"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "snapshot": "zoc-s0",
+  "provider": "sample@acceptance",
+  "viewer": "Axis",
+  "clock": {"turn": 1, "sop": 7},
+  "hexes": {
+    "B20.25": {"control": "Allied", "zoc": {"Axis": ["X1"], "Allied": ["A1"]}},
+    "B20.26": {"control": null, "zoc": {"Axis": [], "Allied": ["A1", "A3"]}},
+    "B21.26": {"control": null, "zoc": {"Axis": [], "Allied": []}}
+  },
+  "units": {
+    "X1": {"side": "Axis", "hex": "B19.25", "steps": 3},
+    "A1": {"side": "Allied", "hex": "B20.25", "steps": 2},
+    "A3": {"side": "Allied", "hex": "B21.27", "steps": 2}
+  },
+  "resources": {},
+  "events": [],
+  "values": {},
+  "complete": ["units", "events"],
+  "note": "攻击前：A1 守 B20.25"
+}

@@ -1,0 +1,86 @@
+{
+ "schema": "ocs-perception/pack/1",
+ "id": "gbii-cb-6.22.0",
+ "version": "1.0.0",
+ "title": "Case Blue & Guderian's Blitzkrieg II 6.22.0",
+ "module": {"name": "OCS - Case Blue & GB II", "version": "6.22.0"},
+ "ruleset": "OCS 4.3",
+ "adapter": "vassal_gbii",
+ "files": {
+  "rules": "rules.json",
+  "counters": "counters.json",
+  "terrain": "terrain.json",
+  "hexes": "hexes.json",
+  "weather": "weather.json",
+  "transport": "transport.json",
+  "calendar": "calendar.json",
+  "grid": "grid.json", "special": "special.json",
+  "gaps": "gaps.json"
+ },
+ "sides": {
+  "Axis": {"owners": ["Axis"], "supply": "Axis Supply", "transport": "XTransport", "transport_counters": {"trucks": "Axis Truck", "wagons": "Axis Wagon"}, "name": "^(Axis |Ge |Rum |Hun |Ital |Slv )| Axis( Small)?$| - Axis"},
+  "Allied": {"owners": ["Allies", "Allied"], "supply": "Allied Supply", "transport": "ATransport", "transport_counters": {"trucks": "Sv Truck", "wagons": "Sv Wagon"}, "name": "^(Allied |Sv |Soviet )| Allied( Small)?$| - Allied"}
+ },
+ "clock": {"row_prefix": "TURNTurnTracker0\t0|", "nodes": 34},
+ "maps": {"main": "Main Map"},
+ "grid": {
+  "adapter": "vassal_grid",
+  "map": "Main Map",
+  "layout": {"Main Map": [["GB West", 0, 0], ["CB NW", 0, 1], ["CB SW", 0, 2], ["GB East edge", 1, 0], ["CB NE", 1, 1], ["CB SE", 1, 2]]},
+  "calibrated": {"x": [0, 8633], "y": [0, 10852]},
+  "note": "格号按模组自带的格网算（grid.json）。只有 GB West 的 A、B、C 三张图幅对照过印刷格号并登记了叫法；calibrated 之外的图幅只给像素坐标，登记叫法后可去掉这个范围。layout 是存档里没有图板布局时的缺省"
+ },
+ "board": {
+  "note": "盘面读法（vassal/board.py 取出，actions.py、field_ops.py 等使用）：layers/props/transport 是图层标签对应的状态和取值；markers 是可随手放置的通用标志；placed 是新放一枚标志时带的状态层；status 是 DG、断补、炸轨等状态标志的算子名开头（{side} 换成阵营名）；fort 是工事标志及其等级图层；passive 是格内不当作战斗单位的标志；track 是日期轨上的回合、月份标志；unsafe_menu 是不许经 menu 动作触发的右键命令；cleanup 是各阵营清理阶段的全局命令。sides 里的 transport 是该方运输算子定义里的归属标记。补给标记名取自 sides 的 supply，主图取自 maps，回合钟取自 clock",
+  "supply_tokens": [1, 2, 3, 4, 8, 12, 16, 20],
+  "markers": "^(?:DG |Exploit$|Small Exploit$|Step Loss|Fueled - |Low/Exhausted|Out of Supply$|Trainbusting - |Hedgehog|Airbase$|Strategic Movement|Interdiction |Port Damage|Railhead|\\S+ Reserve$)",
+  "layers": [
+   {"label": "Move Mode", "key": "mode", "values": ["combat", "move"]},
+   {"label": "Mark Inactive", "key": "active", "values": [true, false]},
+   {"label": "Step Loss", "key": "reduced", "values": [false, true]},
+   {"label": "Mark Fueled", "key": "fueled", "values": [false, true]},
+   {"label": "Fueled", "key": "fueled", "values": [false, true]},
+   {"label": "Limited Flight", "key": "limited", "values": [false, true]},
+   {"label": "Change Size", "name": "^Airbase$", "key": "level", "values": "images"},
+   {"label": "Increase Hits", "name": "^Port Damage", "key": "hits", "values": [1, 2, 3, 4]},
+   {"label": "Increase", "supply": true, "key": "T", "values": [1, 2, 3, 4, 8, 12, 16, 20]},
+   {"label": "Fill Level", "trait": "Organic", "key": "T", "values": [0, 4, 3, 2, 1]},
+   {"label": "Fill Level", "trait": "Full T2a.png", "key": "load_per_point", "values": [0, 4, 3, 2, 1]},
+   {"label": "Increase Size", "key": "transport_points", "values": "images"}
+  ],
+  "props": [
+   {"prefix": "StepLoss", "key": "losses", "values": "range"},
+   {"prefix": "ShowStepLoss", "key": "show_loss", "values": "bool"}
+  ],
+  "transport": {"points": "transport_points", "per_point": "load_per_point", "total": "T", "max_points": 8},
+  "placed": [
+   {"supply": true, "key": "T", "index": -2, "start": 4},
+   {"name": "^Port Damage w/Hits$", "key": "hits", "values": [1, 2, 3, 4], "index": -2, "start": 1}
+  ],
+  "status": {"dg": "DG {side}", "oos": "Out of Supply", "trainbusting": "Trainbusting - {side}"},
+  "fort": {"name": "Hedgehog", "label": "Increase"},
+  "passive": "^(?:DG |Hedgehog|Out of Supply|Exploit|Trainbusting -|Airbase|Port Damage|Railhead |Hex Fill|Dashed Hex Outline)",
+  "track": {"turn": "Turn", "month": "Month"},
+  "unsafe_menu": ["Delete", "Clone", "Change Label", "Mask", "Peek", "Increase", "Decrease", "Fill Level"],
+  "cleanup": {
+   "Axis": ["Remove Axis DG", "Reset Axis Fueled", "Remove Exploit", "Remove Allied Trainbusting"],
+   "Allied": ["Remove Allied DG", "Reset Allied Fueled", "Remove Exploit", "Remove Axis Trainbusting"]
+  }
+ },
+ "planning_cells": {"size": 100, "columns": 174, "note": "方向台责任区编号：floor(y/100)×174+floor(x/100)"},
+ "directions": {"note": "方向台快照（directions/snapshot.py）用的资料", "layout": {"id": "gbcb-6.22-linked", "row": "Main MapBoardPicker\tGB West\t0\t0\tCB NW\t0\t1\tCB SW\t0\t2\tGB East edge\t1\t0\tCB NE\t1\t1\tCB SE\t1\t2", "need": "GB West + GB East edge + CB NW/NE/SW/SE linked layout"}, "extent": [17400, 23900], "skip": "^(Step |DG |Fueled |Trainbusting|Low/Exhausted|Interdiction)", "kinds": [{"kind": "补给", "name": " Supply$"}, {"kind": "航空", "state": "active"}, {"kind": "运输", "state": "transport_points"}, {"kind": "运输", "state": "T"}, {"kind": "运输", "name": "Truck|Wagon"}, {"kind": "地面", "state": "mode"}, {"kind": "其他"}], "anchors": [{"type": "airbase", "name": "^Airbase"}, {"type": "railhead", "name": "^Railhead"}, {"type": "fort", "name": "^Hedgehog"}], "images": [{"key": "GBIIa", "file": "images/Map-GBIIa.jpg", "x": 100, "y": 100, "w": 8533, "h": 10752}, {"key": "GBIIb", "file": "images/Map-GBIIb.jpg", "x": 8633, "y": 100, "w": 8559, "h": 10755}, {"key": "CB1", "file": "images/Map-CB1.jpg", "x": 100, "y": 10852, "w": 8544, "h": 6367}, {"key": "CB2", "file": "images/Map-CB2.jpg", "x": 8644, "y": 10852, "w": 8542, "h": 6370}, {"key": "CB3", "file": "images/Map-CB3.jpg", "x": 100, "y": 17219, "w": 8544, "h": 6400}, {"key": "CB4", "file": "images/Map-CB4.jpg", "x": 8644, "y": 17219, "w": 8541, "h": 6367}]},
+ "categories": [
+  {"category": "track", "name": "^(Month|Turn|Ground (North|South)|Flight (North|South)|(Axis|Soviet) (Rail|Sea) Cap)$"},
+  {"category": "supply", "name": "^(Axis|Allied) Supply$"},
+  {"category": "fort", "name": "^Hedgehog"},
+  {"category": "airbase", "name": "^Airbase"},
+  {"category": "port", "name": "^Port Damage"},
+  {"category": "railhead", "name": "^Railhead "},
+  {"category": "marker", "name": "^(DG |Exploit$|Small Exploit$|Step Loss|Fueled - |Low/Exhausted|Out of Supply|Trainbusting - |Strategic Movement|Interdiction |Hex Fill|Dashed Hex Outline|Solid Hex Outline)|( Reserve)$"},
+  {"category": "transport", "state": "transport_points"},
+  {"category": "transport", "name": "(Truck|Wagon|truck)$"},
+  {"category": "air", "state": "active"},
+  {"category": "ground", "state": "mode"},
+  {"category": "other"}
+ ]
+}

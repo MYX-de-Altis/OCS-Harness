@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OCS 历史查询请求 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "names": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      ]
+    },
+    "span": {
+      "oneOf": [
+        {"type": "integer"},
+        {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}}
+      ]
+    }
+  },
+  "properties": {
+    "v": {"const": 1},
+    "scope": {
+      "oneOf": [
+        {"type": "string", "pattern": "^[^/]+/[^/]+/[^/]+$"},
+        {"type": "object", "required": ["game", "side", "branch"], "additionalProperties": false,
+         "properties": {"game": {"type": "string", "minLength": 1}, "side": {"type": "string", "minLength": 1},
+                        "branch": {"type": "string", "minLength": 1}}}
+      ]
+    },
+    "where": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "turn": {"$ref": "#/definitions/span"},
+        "sop": {"$ref": "#/definitions/span"},
+        "direction": {"$ref": "#/definitions/names"},
+        "target": {"$ref": "#/definitions/names"},
+        "unit": {"$ref": "#/definitions/names"},
+        "type": {"$ref": "#/definitions/names"},
+        "level": {"$ref": "#/definitions/names"},
+        "src": {"$ref": "#/definitions/names"},
+        "outcome": {"$ref": "#/definitions/names"},
+        "kind": {"$ref": "#/definitions/names"},
+        "text": {"type": "string", "minLength": 1}
+      }
+    },
+    "lineage": {"type": "boolean"},
+    "order": {"enum": ["asc", "desc"]},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 500},
+    "after": {"type": ["string", "null"], "pattern": "^[0-9]+$"},
+    "fields": {"enum": ["brief", "full"]}
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "snapshot": "zoc-s1",
+  "provider": "sample@acceptance",
+  "viewer": "Axis",
+  "clock": {"turn": 1, "sop": 7},
+  "hexes": {
+    "B20.25": {"control": "Axis", "zoc": {"Axis": ["X1"], "Allied": []}},
+    "B20.26": {"control": null, "zoc": {"Axis": ["X1"], "Allied": ["A3"]}},
+    "B21.26": {"control": null, "zoc": {"Axis": [], "Allied": []}}
+  },
+  "units": {
+    "X1": {"side": "Axis", "hex": "B20.25", "steps": 3},
+    "A1": {"side": "Allied", "hex": "B19.24", "steps": 1},
+    "A3": {"side": "Allied", "hex": "B21.27", "steps": 2}
+  },
+  "resources": {},
+  "events": [
+    {"id": "T1.010", "type": "combat", "hex": "B20.25", "result": "retreat", "turn": 1, "sop": 7}
+  ],
+  "values": {},
+  "complete": ["units", "events"],
+  "note": "守军 A1 已退出 B20.25，路线三格都没有敌军，但 A3 仍对 B20.26 施加 ZOC"
+}

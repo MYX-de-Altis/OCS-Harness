@@ -1,0 +1,4 @@
+rule_id,topic,source_id,section,summary,also_check,option,scenario,ruling,phases,requires,replaces,verified,basis
+CB-HIP,hip_shoot,cb,2.1,按专规核实航空兵资格,14.7d|14.2f,,,,7|10|14|22|25|29,,,,Case Blue 2.04 §2.1
+CB-START,movement,cb,4.1,检查特定开局的行动例外,6.0,,,,7|22,opening,,,Case Blue 2.04 §4.1
+XYZ,air_transport,ocs,21.12a,启用后查两段空运的细则,14.9,21.12a,,,,,,,OCS 4.3 §21.12a

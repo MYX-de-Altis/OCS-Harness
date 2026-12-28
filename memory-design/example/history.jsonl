@@ -1,0 +1,4 @@
+{"seq":1,"type":"plan","refs":["D1","D2","P1","T1B"]}
+{"seq":2,"type":"observation","refs":["INT1"]}
+{"seq":3,"type":"payment","event":"T1.OR1.pay","reservation":"H1","amount_T":1}
+{"seq":4,"type":"pause","event":"T1.OR1.pause","refs":["A1"]}

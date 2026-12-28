@@ -1,0 +1,8 @@
+{
+  "event": "T1.OR1.pay",
+  "action": "spend",
+  "side": "Axis",
+  "source": "B13.30",
+  "amount_T": 1,
+  "purpose": "OR1"
+}

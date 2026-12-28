@@ -1,0 +1,20 @@
+{
+  "expected_seq": 4,
+  "source": "demo:M5-change",
+  "reason": "仅在单独的试算库中测试 CB 和 XYZ 的联合检索",
+  "player_decision": "demo:simulation_only",
+  "changes": [
+    {
+      "id": "RULESET",
+      "expect_rev": 1,
+      "data": {
+        "game_specific": ["cb"],
+        "enabled_options": ["21.12a"],
+        "coverage": "partial",
+        "index": "cards.csv",
+        "missing": ["尚未核对具体剧本和适用表注"]
+      }
+    }
+  ],
+  "cards_file": "cards.csv"
+}

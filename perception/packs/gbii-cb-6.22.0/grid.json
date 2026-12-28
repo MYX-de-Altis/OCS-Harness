@@ -1,0 +1,1300 @@
+{
+ "schema": "ocs-perception/grid/1",
+ "version": "1.0.0",
+ "maps": {
+  "Main Map": {
+   "edge": [
+    100,
+    100
+   ],
+   "boards": {
+    "GB West": {
+     "size": [
+      8533,
+      10752
+     ],
+     "zones": [
+      {
+       "name": "GB II Map A",
+       "path": [
+        [
+         1968,
+         6
+        ],
+        [
+         7671,
+         5
+        ],
+        [
+         7674,
+         3652
+        ],
+        [
+         1968,
+         3653
+        ]
+       ],
+       "hex": {
+        "dx": 91.82562584220261,
+        "dy": 104.99999999999767,
+        "x0": 1,
+        "y0": -22,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -21,
+        "vOff": -4,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "GB A",
+       "suffix": "",
+       "label": "A",
+       "verified": true
+      },
+      {
+       "name": "GB II Map B",
+       "path": [
+        [
+         1974,
+         3651
+        ],
+        [
+         7675,
+         3651
+        ],
+        [
+         7678,
+         7225
+        ],
+        [
+         1974,
+         7224
+        ]
+       ],
+       "hex": {
+        "dx": 91.82562584220261,
+        "dy": 105.09999999999766,
+        "x0": 4,
+        "y0": -27,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -21,
+        "vOff": 31,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "GB B",
+       "suffix": "",
+       "label": "B",
+       "verified": true
+      },
+      {
+       "name": "GB II Map C",
+       "path": [
+        [
+         1977,
+         7225
+        ],
+        [
+         7673,
+         7225
+        ],
+        [
+         7673,
+         10753
+        ],
+        [
+         1977,
+         10753
+        ]
+       ],
+       "hex": {
+        "dx": 91.82,
+        "dy": 105.0,
+        "x0": -86,
+        "y0": 34,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -22,
+        "vOff": 65,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "GB C",
+       "suffix": "",
+       "label": "C",
+       "verified": true
+      },
+      {
+       "name": "GB II Map D",
+       "path": [
+        [
+         7660,
+         4
+        ],
+        [
+         8539,
+         4
+        ],
+        [
+         8539,
+         3650
+        ],
+        [
+         7660,
+         3650
+        ]
+       ],
+       "hex": {
+        "dx": 91.42000000000002,
+        "dy": 105.0,
+        "x0": 33,
+        "y0": 79,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -83,
+        "vOff": -5,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "GB D",
+       "suffix": "",
+       "label": "D",
+       "verified": false
+      },
+      {
+       "name": "GB II Map E",
+       "path": [
+        [
+         7673,
+         3650
+        ],
+        [
+         8533,
+         3647
+        ],
+        [
+         8533,
+         7224
+        ],
+        [
+         7680,
+         7222
+        ]
+       ],
+       "hex": {
+        "dx": 91.42000000000002,
+        "dy": 105.0,
+        "x0": -54,
+        "y0": 28,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -84,
+        "vOff": 30,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "GB E",
+       "suffix": "",
+       "label": "E",
+       "verified": false
+      },
+      {
+       "name": "GB II Map F",
+       "path": [
+        [
+         7673,
+         7220
+        ],
+        [
+         8541,
+         7220
+        ],
+        [
+         8541,
+         10762
+        ],
+        [
+         7673,
+         10762
+        ]
+       ],
+       "hex": {
+        "dx": 91.12000000000003,
+        "dy": 105.1,
+        "x0": -26,
+        "y0": 23,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -84,
+        "vOff": 64,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "GB F",
+       "suffix": "",
+       "label": "F",
+       "verified": false
+      }
+     ]
+    },
+    "GB East edge": {
+     "size": [
+      8559,
+      10755
+     ],
+     "zones": [
+      {
+       "name": "GB II Map D",
+       "path": [
+        [
+         1,
+         0
+        ],
+        [
+         1527,
+         0
+        ],
+        [
+         1527,
+         3650
+        ],
+        [
+         1,
+         3650
+        ]
+       ],
+       "hex": {
+        "dx": 92.41999999999996,
+        "dy": 105.0,
+        "x0": 4,
+        "y0": 25,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 10,
+        "vOff": -4,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "GB D",
+       "suffix": "",
+       "label": "D",
+       "verified": false
+      },
+      {
+       "name": "GB II Map E",
+       "path": [
+        [
+         1,
+         3648
+        ],
+        [
+         1532,
+         3648
+        ],
+        [
+         1532,
+         7221
+        ],
+        [
+         1,
+         7221
+        ]
+       ],
+       "hex": {
+        "dx": 92.41999999999996,
+        "dy": 105.1,
+        "x0": 8,
+        "y0": 23,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 10,
+        "vOff": 30,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "GB E",
+       "suffix": "",
+       "label": "E",
+       "verified": false
+      },
+      {
+       "name": "GB II Map F",
+       "path": [
+        [
+         0,
+         7222
+        ],
+        [
+         1530,
+         7222
+        ],
+        [
+         1530,
+         10754
+        ],
+        [
+         0,
+         10754
+        ]
+       ],
+       "hex": {
+        "dx": 92.41999999999996,
+        "dy": 105.1,
+        "x0": 9,
+        "y0": 23,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 10,
+        "vOff": 65,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "GB F",
+       "suffix": "",
+       "label": "F",
+       "verified": false
+      }
+     ]
+    },
+    "CB NW": {
+     "size": [
+      8544,
+      6367
+     ],
+     "zones": [
+      {
+       "name": "GBII Map C",
+       "path": [
+        [
+         1941,
+         1
+        ],
+        [
+         2705,
+         1
+        ],
+        [
+         2705,
+         124
+        ],
+        [
+         1941,
+         124
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 8,
+        "y0": 45,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -21,
+        "vOff": 0,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "GB C",
+       "suffix": "",
+       "label": "C",
+       "verified": false
+      },
+      {
+       "name": "EatG Map A",
+       "path": [
+        [
+         2699,
+         2
+        ],
+        [
+         8409,
+         2
+        ],
+        [
+         8409,
+         3633
+        ],
+        [
+         2699,
+         3633
+        ]
+       ],
+       "hex": {
+        "dx": 91.91999999999999,
+        "dy": 105.49999999999997,
+        "x0": 2,
+        "y0": 44,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -29,
+        "vOff": -5,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "EatG A",
+       "suffix": ""
+      },
+      {
+       "name": "EatG Map B",
+       "path": [
+        [
+         2709,
+         3631
+        ],
+        [
+         8412,
+         3631
+        ],
+        [
+         8412,
+         5477
+        ],
+        [
+         2709,
+         5477
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 2,
+        "y0": 45,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -29,
+        "vOff": 49,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "EatG B",
+       "suffix": ""
+      },
+      {
+       "name": "EatG Map C",
+       "path": [
+        [
+         8412,
+         0
+        ],
+        [
+         8547,
+         0
+        ],
+        [
+         8547,
+         3632
+        ],
+        [
+         8412,
+         3632
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 1,
+        "y0": 43,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -91,
+        "vOff": -5,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "",
+       "suffix": ""
+      },
+      {
+       "name": "EatG Map D",
+       "path": [
+        [
+         8406,
+         3630
+        ],
+        [
+         8545,
+         3630
+        ],
+        [
+         8545,
+         5476
+        ],
+        [
+         8406,
+         5476
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 1,
+        "y0": 44,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -91,
+        "vOff": 49,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "EatG D",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map F",
+       "path": [
+        [
+         1,
+         5476
+        ],
+        [
+         5654,
+         5476
+        ],
+        [
+         5654,
+         6371
+        ],
+        [
+         1,
+         6371
+        ]
+       ],
+       "hex": {
+        "dx": 92.0,
+        "dy": 105.5,
+        "x0": 0,
+        "y0": 43,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 1,
+        "vOff": 77,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "CB F",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map G",
+       "path": [
+        [
+         5650,
+         5475
+        ],
+        [
+         8563,
+         5475
+        ],
+        [
+         8563,
+         6381
+        ],
+        [
+         5650,
+         6381
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 0,
+        "y0": 43,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -61,
+        "vOff": 77,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "CB G",
+       "suffix": ""
+      }
+     ]
+    },
+    "CB NE": {
+     "size": [
+      8542,
+      6370
+     ],
+     "zones": [
+      {
+       "name": "EatG Map C",
+       "path": [
+        [
+         0,
+         2
+        ],
+        [
+         5651,
+         -6
+        ],
+        [
+         5651,
+         1890
+        ],
+        [
+         5564,
+         1890
+        ],
+        [
+         5564,
+         3630
+        ],
+        [
+         0,
+         3630
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 2,
+        "y0": 93,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 2,
+        "vOff": -6,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "EatG C",
+       "suffix": ""
+      },
+      {
+       "name": "EatG Map D",
+       "path": [
+        [
+         1,
+         3628
+        ],
+        [
+         5563,
+         3628
+        ],
+        [
+         5563,
+         5474
+        ],
+        [
+         1,
+         5474
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 2,
+        "y0": 94,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 2,
+        "vOff": 48,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "EatG D",
+       "suffix": ""
+      },
+      {
+       "name": "EatG Map E",
+       "path": [
+        [
+         5566,
+         1888
+        ],
+        [
+         7954,
+         1888
+        ],
+        [
+         7954,
+         5472
+        ],
+        [
+         5566,
+         5472
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 3,
+        "y0": 95,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -60,
+        "vOff": 13,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "EatG E",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map G",
+       "path": [
+        [
+         1,
+         5473
+        ],
+        [
+         2808,
+         5473
+        ],
+        [
+         2808,
+         6378
+        ],
+        [
+         1,
+         6378
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 1,
+        "y0": 92,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 32,
+        "vOff": 76,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "CB G",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map H",
+       "path": [
+        [
+         2801,
+         5474
+        ],
+        [
+         8547,
+         5474
+        ],
+        [
+         8547,
+         6373
+        ],
+        [
+         2801,
+         6373
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 2,
+        "y0": 93,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -30,
+        "vOff": 76,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "CB H",
+       "suffix": ""
+      }
+     ]
+    },
+    "CB SW": {
+     "size": [
+      8544,
+      6400
+     ],
+     "zones": [
+      {
+       "name": "CB Map F",
+       "path": [
+        [
+         1,
+         2
+        ],
+        [
+         5653,
+         2
+        ],
+        [
+         5653,
+         2789
+        ],
+        [
+         1,
+         2789
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 7,
+        "y0": 6,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 1,
+        "vOff": -3,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "CB F",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map G",
+       "path": [
+        [
+         5651,
+         1
+        ],
+        [
+         8546,
+         1
+        ],
+        [
+         8546,
+         2750
+        ],
+        [
+         5651,
+         2750
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 1,
+        "y0": 5,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -61,
+        "vOff": -3,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "CB G",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map J",
+       "path": [
+        [
+         5653,
+         2748
+        ],
+        [
+         8549,
+         2748
+        ],
+        [
+         8549,
+         6411
+        ],
+        [
+         5653,
+         6411
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 5,
+        "y0": 6,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -61,
+        "vOff": 21,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": true
+       },
+       "prefix": "CB J",
+       "suffix": ""
+      }
+     ]
+    },
+    "CB SE": {
+     "size": [
+      8541,
+      6367
+     ],
+     "zones": [
+      {
+       "name": "CB Map G",
+       "path": [
+        [
+         2,
+         2
+        ],
+        [
+         2806,
+         2
+        ],
+        [
+         2806,
+         2745
+        ],
+        [
+         2,
+         2745
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 1,
+        "y0": 52,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 32,
+        "vOff": -4,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "CB G",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map H",
+       "path": [
+        [
+         2801,
+         1
+        ],
+        [
+         8547,
+         1
+        ],
+        [
+         8547,
+         2745
+        ],
+        [
+         2801,
+         2745
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 2,
+        "y0": 53,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -30,
+        "vOff": -4,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "CB H",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map J",
+       "path": [
+        [
+         1,
+         2744
+        ],
+        [
+         2801,
+         2744
+        ],
+        [
+         2801,
+         6370
+        ],
+        [
+         1,
+         6370
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 2,
+        "y0": 53,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": 32,
+        "vOff": 21,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "CB J",
+       "suffix": ""
+      },
+      {
+       "name": "CB Map K",
+       "path": [
+        [
+         2807,
+         2744
+        ],
+        [
+         8561,
+         2744
+        ],
+        [
+         8561,
+         6371
+        ],
+        [
+         2807,
+         6371
+        ]
+       ],
+       "hex": {
+        "dx": 91.9,
+        "dy": 105.5,
+        "x0": 0,
+        "y0": 53,
+        "sideways": false
+       },
+       "numbering": {
+        "first": "H",
+        "sep": ".",
+        "hOff": -30,
+        "vOff": 21,
+        "hDescend": false,
+        "vDescend": true,
+        "hType": "N",
+        "vType": "N",
+        "hLeading": 0,
+        "vLeading": 1,
+        "stagger": false
+       },
+       "prefix": "CB K",
+       "suffix": ""
+      }
+     ]
+    }
+   }
+  }
+ },
+ "skipped": [],
+ "source": {
+  "origin": "CaseBlue GBII v6.22.0.vmod 的 buildFile（图板、分区、六角格网、编号）",
+  "method": "vassal/hexgrid.py table() 生成；GB 系列图幅（模组前缀 “GB X”）登记叫法为 X，与剧本书的写法一致；EatG、CB 图幅保留模组前缀，免得与 GB 的同名字母相混",
+  "verified": "A、B、C 三张图幅与原先人工校准的换算逐格比对（6293 格中 6262 格同名；余下 31 格是 B 图奇数列第 01 行，与 C 图第 35 行是同一格，模组划归 C 图）。其余图幅用模组自带的叫法，未对照印刷格号"
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "scenario": "计分器自检用的虚构剧本",
+  "source": "虚构数据，不出自任何 OCS 游戏的规则书。只用来验证计分器，不得用于真实对局",
+  "sides": ["Axis", "Allied"],
+  "last_turn": 4,
+  "sudden": [
+    {"id": "capital", "if": {"type": "control", "side": "Axis", "hexes": ["B20.25", "B22.25"], "need": "all"},
+     "result": {"winner": "Axis", "level": "automatic"}},
+    {"id": "collapse", "if": {"type": "all", "of": [
+        {"type": "turn", "op": ">=", "value": 2},
+        {"type": "count", "fact": "Axis.dead_steps", "op": ">=", "value": 12}]},
+     "result": {"winner": "Allied", "level": "automatic"}}
+  ],
+  "vp": [
+    {"id": "bridge", "type": "control", "hex": "B20.25", "side": "Axis", "points": 3},
+    {"id": "depot", "type": "control", "hex": "B21.26", "side": "Axis", "points": 2},
+    {"id": "hold", "type": "control", "hex": "B20.25", "side": "Allied", "points": 3},
+    {"id": "kills", "type": "count", "fact": "Axis.dead_steps", "side": "Allied", "points": 0.5}
+  ],
+  "levels": [
+    {"side": "Axis", "measure": "diff", "min": 4, "result": {"winner": "Axis", "level": "major"}},
+    {"side": "Axis", "measure": "diff", "min": 1, "result": {"winner": "Axis", "level": "minor"}},
+    {"side": "Allied", "measure": "diff", "min": 1, "result": {"winner": "Allied", "level": "minor"}}
+  ],
+  "default_level": "draw"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "P1",
+  "level": "L2",
+  "rev": 1,
+  "title": "T1 移动结束前打开桥头通路",
+  "parent": "S1",
+  "issued_by": "L3:D1",
+  "window": {"from": {"turn": 1, "sop": 7}, "deadline": {"turn": 1, "sop": 8}},
+  "criteria": [{"id": "bridge", "text": "桥头任务验收达成", "condition": {"goal": "T1B", "is": "achieved"}}],
+  "bind": {"plan": "L2:1", "invalidate": ["L2:1"]},
+  "note": "09.08 测试夹具，虚构数据"
+}

@@ -1,0 +1,25 @@
+{
+  "note": "执行器当前适配的模组。换模组时换这份资料，并在 capability/modules.json 里重新扫描登记。格号换算已不在代码里：按数据包的格网表（grid.json，出自模组自带的格网定义）经 hexgrid.py 计算。board.py 的状态层、标志名、补给标记、主图、回合钟读法也不在代码里：取自数据包清单 pack.json 的 board、sides、maps、clock。actions.py、field_ops.py 用的阵营名、补给标记名、运输归属标记、状态标志名、工事标志、日期轨标志、禁用的右键命令、清理命令同样取自数据包（board.py 的 sides、supply_of、transport_mark、status、fort、passive、placed、track、unsafe_menu、cleanup）；本文件的 sides、cleanup、supply_counters 不再被这两个文件读取",
+  "name_contains": "Case Blue",
+  "version": "6.22.0",
+  "sop_property": "SoP",
+  "sop_nodes": 34,
+  "sides": ["Axis", "Allied"],
+  "cleanup": {
+    "Axis": ["Remove Axis DG", "Reset Axis Fueled", "Remove Exploit", "Remove Allied Trainbusting"],
+    "Allied": ["Remove Allied DG", "Reset Allied Fueled", "Remove Exploit", "Remove Axis Trainbusting"]
+  },
+  "supply_counters": ["Axis Supply", "Allied Supply"],
+  "calibrated_boards": ["GB West"],
+  "calendar": {
+    "note": "日期轨资料。模组的 Turn/Weather 图版（CB Turn Track.jpg，733x910）是一张没有网格和区域定义的图片：九个半周格围成一圈，外圈十二个月份格，29 日格印有 Skip in Feb。下面的坐标是对着图片人工标定的格内落点；1 日和 10 月两处与模组自带 7.1+2 初设里 Turn、Month 标志的位置一致",
+    "map": "Turn/Weather",
+    "turn_marker": "Turn",
+    "month_marker": "Month",
+    "days": {"1": [351, 119], "5": [455, 190], "8": [510, 285], "12": [490, 395], "15": [410, 475],
+             "19": [290, 480], "22": [190, 400], "26": [165, 290], "29": [240, 180]},
+    "months": {"1": [350, 45], "2": [490, 62], "3": [592, 165], "4": [630, 305], "5": [592, 440], "6": [500, 555],
+               "7": [350, 598], "8": [205, 555], "9": [95, 445], "10": [70, 312], "11": [95, 165], "12": [200, 65]},
+    "skip": {"2": [29]}
+  }
+}

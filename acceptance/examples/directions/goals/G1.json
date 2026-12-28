@@ -1,0 +1,15 @@
+{
+  "id": "G1",
+  "level": "L4",
+  "rev": 1,
+  "title": "第 5 回合结束时控制两座渡口城市",
+  "issued_by": "player",
+  "window": {"deadline": {"turn": 5, "sop": 33}},
+  "criteria": [
+    {"id": "city-a", "text": "控制 C30.10", "condition": {"control": "C30.10", "by": "Axis"},
+     "mode": "at", "at": {"turn": 5, "sop": 33}},
+    {"id": "city-b", "text": "控制 C34.12", "condition": {"control": "C34.12", "by": "Axis"},
+     "mode": "at", "at": {"turn": 5, "sop": 33}}
+  ],
+  "note": "09.08 两方向测试夹具，虚构数据。D1、D2 两个方向同属 G1。"
+}

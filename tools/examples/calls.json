@@ -1,0 +1,75 @@
+[
+  {
+    "title": "成功：本进程计算工具",
+    "tool": "analysis.evaluate",
+    "args": {"input": {"event": "barrage", "strength": 12, "spotter": true, "shift": 0}},
+    "context": {"role": "model", "level": "L0", "permission": "plan_only", "segment": "artillery"},
+    "expect": {"ok": true}
+  },
+  {
+    "title": "参数错误：缺必填字段，且多了不认识的字段",
+    "tool": "turn.inspect",
+    "args": {"hex": "B34.32", "colour": "red"},
+    "expect": {"ok": false, "code": "E_ARGS"}
+  },
+  {
+    "title": "参数错误：类型不对",
+    "tool": "loop.journal",
+    "args": {"db": "tmp/run.sqlite", "last": "ten"},
+    "expect": {"ok": false, "code": "E_ARGS"}
+  },
+  {
+    "title": "越权：模型不能直接提交原生动作",
+    "tool": "turn.apply",
+    "args": {"source": "a.vsav", "request": "request.json", "output": "tmp/out"},
+    "context": {"role": "model", "level": "L0", "permission": "execute", "approval": "玩家口头同意", "module": "gbii-cb-6.22.0"},
+    "expect": {"ok": false, "code": "E_PERMISSION"}
+  },
+  {
+    "title": "越权：只出方案的对局不能正式执行",
+    "tool": "turn.resolve",
+    "args": {"source": "a.vsav", "input": {"sha256": "0000000000000000000000000000000000000000000000000000000000000000", "id": "b1", "authority": ["Axis"], "tasks": [{"op":"move","units":["ID162"],"target":"B18.25"}]}, "output": "tmp/out"},
+    "context": {"role": "executor", "level": "L0", "permission": "plan_only", "approval": "T1 授权", "module": "gbii-cb-6.22.0"},
+    "expect": {"ok": false, "code": "E_PERMISSION"}
+  },
+  {
+    "title": "越权：正式执行没有玩家批准来源",
+    "tool": "turn.resolve",
+    "args": {"source": "a.vsav", "input": {"sha256": "0000000000000000000000000000000000000000000000000000000000000000", "id": "b1", "authority": ["Axis"], "tasks": [{"op":"move","units":["ID162"],"target":"B18.25"}]}, "output": "tmp/out"},
+    "context": {"role": "executor", "level": "L0", "permission": "execute", "module": "gbii-cb-6.22.0"},
+    "expect": {"ok": false, "code": "E_PERMISSION"}
+  },
+  {
+    "title": "阶段不符：天气阶段不能结算任务",
+    "tool": "turn.resolve",
+    "args": {"source": "a.vsav", "input": {"sha256": "0000000000000000000000000000000000000000000000000000000000000000", "id": "b1", "authority": ["Axis"], "tasks": [{"op":"move","units":["ID162"],"target":"B18.25"}]}, "output": "tmp/out"},
+    "context": {"role": "executor", "level": "L0", "permission": "execute", "approval": "T1 授权", "module": "gbii-cb-6.22.0", "sop": 1},
+    "expect": {"ok": false, "code": "E_PHASE"}
+  },
+  {
+    "title": "模组不符：执行器没有在别的模组上登记",
+    "tool": "turn.apply",
+    "args": {"source": "a.vsav", "request": "request.json", "output": "tmp/out"},
+    "context": {"role": "executor", "level": "L0", "permission": "execute", "approval": "T1 授权", "module": {"name": "OCS - Some Other Game", "version": "1.0"}},
+    "expect": {"ok": false, "code": "E_MODULE"}
+  },
+  {
+    "title": "工具自身报错：事件输入里混入了正式骰",
+    "tool": "analysis.evaluate",
+    "args": {"input": {"event": "barrage", "strength": 12, "dice": [3, 4]}},
+    "expect": {"ok": false, "code": "E_TOOL"}
+  },
+  {
+    "title": "没有这个工具",
+    "tool": "turn.teleport",
+    "args": {},
+    "expect": {"ok": false, "code": "E_UNKNOWN_TOOL"}
+  },
+  {
+    "title": "不能经入口调用的登记项",
+    "tool": "directions.board",
+    "args": {},
+    "context": {"role": "player", "permission": "plan_only"},
+    "expect": {"ok": false, "code": "E_UNKNOWN_TOOL"}
+  }
+]

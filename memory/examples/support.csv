@@ -1,0 +1,4 @@
+id,type,side,refs,profiles,since,until,snapshot,asset_id,source,text
+demo-road,terrain,Axis,T1B,tactical|execute|resume,5,,DEMO:4,,demo:map,演示地形提醒，通行能力需要复核
+demo-assignment,assignment,Axis,D1,,5,,DEMO:4,U1,demo:plan,演示配属，实际状态以快照为准
+demo-arrival,arrival,Axis,D1,turn_plan|direction,5,,,,demo:schedule,演示预报，未来增援不能列入当前可用

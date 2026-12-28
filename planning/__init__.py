@@ -1,0 +1,2 @@
+"""OCS 分层任务规划：L2 回合计划、L1 任务图、资源账、依赖索引、权限矩阵与答复检查。见 README.md。"""
+import harness_imports  # noqa: F401  裸名按固定归属表查找，见该文件

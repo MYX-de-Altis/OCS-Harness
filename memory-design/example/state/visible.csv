@@ -1,0 +1,3 @@
+snapshot,asset_id,side,kind,loc,actual_T,observed_state
+DEMO:4,U1,Axis,ground,B19.26,,combat
+DEMO:4,B13.30,Axis,supply,B13.30,3,loose

@@ -1,0 +1,30 @@
+{
+  "id": "ORDER",
+  "kind": "directive",
+  "level": "M4",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "不得替对手决定，保留后续机动力",
+  "links": [
+    "CAM"
+  ],
+  "data": {
+    "issuer": "demo_player",
+    "applies_to": [
+      "D1",
+      "D2"
+    ],
+    "hard_limits": [
+      "对方选择必须等待对方答复",
+      "D1 保留至少 2T 用于后续行动"
+    ],
+    "review_when": [
+      "玩家修改约束",
+      "方向重组"
+    ]
+  }
+}

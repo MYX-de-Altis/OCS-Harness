@@ -1,0 +1,18 @@
+{
+  "snapshot": "dir-s0",
+  "provider": "sample@acceptance",
+  "viewer": "Axis",
+  "clock": {"turn": 1, "sop": 8, "point": "end"},
+  "hexes": {
+    "B20.25": {"control": "Axis"},
+    "B22.27": {"control": "Allied"},
+    "D10.10": {"control": "Axis"},
+    "C30.10": {"control": "Allied"},
+    "C34.12": {"control": "Allied"}
+  },
+  "units": {},
+  "events": [],
+  "values": {},
+  "complete": ["units", "events"],
+  "unknown": []
+}

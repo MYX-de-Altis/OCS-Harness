@@ -1,0 +1,32 @@
+{
+  "rules": "OCS v4.3",
+  "source": "OCS-v4.3-rules.pdf 21.0 Optional Rules 与 House Rules（第 42-44 页），条文经本机规则索引 memory/local/rules.json.gz 的 ocs 份逐条核对",
+  "note": "选规目录只登记编号、名称和受影响的结算领域，不登记数值。affects 用于判断某项选规是否会改变某类结算；implemented 列出 harness 已按条文实现的领域。已启用、会影响某领域、但该领域未实现的选规，在该领域结算时一律拒绝，不能按没有启用处理。游戏专规或剧本里的选规不在本表，由数据包以 {id, affects} 声明",
+  "options": [
+    {"id": "21.1", "title": "Recon", "page": 42, "affects": ["recon"], "implemented": []},
+    {"id": "21.2", "title": "Proportional Loss", "page": 42, "affects": ["ground_combat", "unit_strength"], "implemented": []},
+    {"id": "21.3", "title": "Independents", "page": 43, "affects": ["ground_combat", "combat_supply", "internal_stocks"], "implemented": []},
+    {"id": "21.4", "title": "Long Range Air", "page": 43, "affects": ["air", "barrage"], "implemented": []},
+    {"id": "21.5", "title": "Re-Basing Limits", "page": 43, "affects": ["air"], "implemented": []},
+    {"id": "21.6", "title": "Convention Tempo", "page": 43, "affects": ["setup", "supply", "reinforcement", "transport"], "implemented": []},
+    {"id": "21.7", "title": "Revised Rebuilds", "page": 43, "affects": ["reinforcement"], "implemented": []},
+    {"id": "21.8", "title": "Attacking Empties", "page": 43, "affects": ["ground_combat", "air_drop"], "implemented": ["ground_combat"]},
+    {"id": "21.9", "title": "Reactive Artillery", "page": 43, "affects": ["barrage", "reaction"], "implemented": []},
+    {"id": "21.10", "title": "Supply Caches", "page": 43, "affects": ["barrage", "supply"], "implemented": []},
+    {"id": "21.11a", "title": "Big Hogs", "page": 44, "affects": ["hedgehog"], "implemented": []},
+    {"id": "21.11b", "title": "Small Ports", "page": 44, "affects": ["port"], "implemented": []},
+    {"id": "21.11c", "title": "Hog Reduction", "page": 44, "affects": ["hedgehog_capture"], "implemented": []},
+    {"id": "21.12a", "title": "XYZ Transport Missions", "page": 44, "affects": ["air_transport"], "implemented": []},
+    {"id": "21.12b", "title": "Cloak of Night", "page": 44, "affects": ["shipping"], "implemented": []},
+    {"id": "21.12c", "title": "Strat Column Spacing", "page": 44, "affects": ["movement", "stacking"], "implemented": []},
+    {"id": "21.12d", "title": "Strat Direct Draw", "page": 44, "affects": ["movement", "supply"], "implemented": []},
+    {"id": "21.12e", "title": "Air Transport DRMs", "page": 44, "affects": ["air_transport"], "implemented": []},
+    {"id": "HR-1", "title": "Initiative Rolls", "page": 44, "affects": ["initiative"], "implemented": []},
+    {"id": "HR-2", "title": "Increased FOW", "page": 44, "affects": ["fog_of_war"], "implemented": []},
+    {"id": "HR-3", "title": "Decreased FOW", "page": 44, "affects": ["fog_of_war"], "implemented": []},
+    {"id": "HR-4", "title": "Reserves & Hogs", "page": 44, "affects": ["reserve", "reaction"], "implemented": []},
+    {"id": "HR-5", "title": "Tiger Tanks", "page": 44, "affects": ["ground_combat", "movement"], "implemented": []},
+    {"id": "HR-6", "title": "Effects of Losses", "page": 44, "affects": ["ground_combat", "unit_strength"], "implemented": []}
+  ],
+  "groups": {"21.11": ["21.11a", "21.11b", "21.11c"], "21.12": ["21.12a", "21.12b", "21.12c", "21.12d", "21.12e"]}
+}

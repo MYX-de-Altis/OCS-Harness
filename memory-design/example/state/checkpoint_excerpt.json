@@ -1,0 +1,18 @@
+{
+  "phase": 7,
+  "first": "Axis",
+  "pending": {
+    "actor": "Allied",
+    "choice": "defender_supply",
+    "combat": "OR1",
+    "attacker_paid_event": "T1.OR1.pay"
+  },
+  "events": {
+    "T1.OR1.pay": {
+      "action": "spend"
+    },
+    "T1.OR1.pause": {
+      "action": "checkpoint"
+    }
+  }
+}

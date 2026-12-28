@@ -1,0 +1,143 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "启动交接包 package.json：启动阶段存下的内容。推演阶段经 startup/package.py 的 Package 读取",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema", "startup", "series", "game", "scenario", "sides", "rules", "module", "setup", "start", "pack", "data", "inherited"],
+ "definitions": {
+  "file": {
+   "type": "object",
+   "required": ["path", "sha256"],
+   "properties": {
+    "path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "pages": {}, "url": {"type": "string"}, "same_as": {"type": "string"}
+   },
+   "additionalProperties": false
+  },
+  "data": {
+   "type": "object",
+   "required": ["file", "sha256", "visibility", "source"],
+   "properties": {
+    "file": {"type": "string", "description": "相对项目目录"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "visibility": {"enum": ["public", "by_side"]},
+    "source": {"type": "string", "description": "structured、model_read、player，或几种并用"}
+   },
+   "additionalProperties": false
+  }
+ },
+ "properties": {
+  "schema": {"const": "ocs.startup.package/1"},
+  "startup": {"type": "string", "description": "启动档案编号"},
+  "series": {"type": "string", "description": "规则系列资料名，见 startup/series/"},
+  "game": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}},
+  "scenario": {"type": "object", "properties": {"id": {"type": "string"}, "title": {"type": "string"}}, "minProperties": 1},
+  "sides": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2, "uniqueItems": true},
+  "rules": {
+   "type": "object",
+   "required": ["series", "game", "scenario_book", "options"],
+   "properties": {
+    "series": {"type": "string", "description": "通规版本"},
+    "game": {"$ref": "#/definitions/file"},
+    "scenario_book": {"$ref": "#/definitions/file"},
+    "options": {"type": ["array", "null"], "items": {"type": "string"}, "description": "可选规则。有 options_by 时是用户确认启用的清单；没有时只是资料里列出的候选，不算启用；null 表示剧本没给出"},
+    "options_by": {"const": "user", "description": "清单由用户确认。没确认时没有这一项，旧交接包也没有"},
+    "options_candidates": {"type": "array", "description": "资料里列出的全部可选规则及来源，没有列出时没有这一项",
+                           "items": {"type": "object", "required": ["option", "source"], "properties": {"option": {"type": "string"}, "source": {"type": "string"}}, "additionalProperties": false}}
+   },
+   "additionalProperties": false
+  },
+  "module": {
+   "type": "object",
+   "required": ["name", "version", "vassal", "path", "sha256"],
+   "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "vassal": {"type": "string"},
+                  "path": {"type": "string"}, "sha256": {"type": "string"}},
+   "additionalProperties": false
+  },
+  "setup": {
+   "type": "object",
+   "required": ["source", "path", "sha256", "pieces"],
+   "properties": {"source": {"enum": ["module", "generated", "provided"]}, "path": {"type": "string"},
+                  "sha256": {"type": "string"}, "pieces": {"type": "integer"}, "name": {"type": "string"}},
+   "additionalProperties": false
+  },
+  "start": {
+   "type": "object",
+   "required": ["turn", "last_turn", "first_player", "pending", "constraints"],
+   "properties": {
+    "turn": {"description": "起始回合，剧本未写明时为 null"},
+    "date": {"type": ["object", "null"], "description": "起始回合对应的历日 {year, month, day}；剧本未写明时为 null，该项加入之前封存的交接包没有这一项"},
+    "last_turn": {},
+    "first_player": {"description": "剧本指定的先手；由掷骰等决定时为 null，启动阶段不代定"},
+    "pending": {"type": "array", "description": "开局时尚未了结的事项"},
+    "constraints": {"type": "array", "description": "玩家约束"}
+   },
+   "additionalProperties": false
+  },
+  "entry": {
+   "type": ["object", "null"],
+   "description": "入场时点：中途入局时当前盘面的时点；从开局进场时为 null。这一节加入之前封存的交接包没有此字段，按从开局进场处理。start 始终是剧本起点",
+   "required": ["board", "turn", "sop", "node", "first", "weather", "settled", "pending", "unknown", "unchecked", "sources"],
+   "properties": {
+    "board": {"type": "object", "description": "当前盘面存档，与 setup 是同一份", "required": ["path", "sha256", "pieces"],
+              "properties": {"path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "pieces": {"type": "integer"}},
+              "additionalProperties": false},
+    "turn": {"type": "integer", "minimum": 1, "description": "当前回合"},
+    "sop": {"type": "integer", "minimum": 0, "description": "当前节点：时序表（memory-design/sop.csv）的 sop"},
+    "node": {"type": "string", "description": "该节点在时序表里的名称"},
+    "first": {"type": ["string", "null"], "description": "本回合先手；还没决定时为 null，sources.first.by 为 undecided"},
+    "weather": {"type": ["string", "object", "null"], "description": "本回合天气；null 时看 sources.weather.by：not_due 为还没到天气节点，unknown 为待核"},
+    "settled": {"type": ["integer", "null"], "description": "已结算到哪个回合；null 表示还没有已结算的回合"},
+    "pending": {"type": ["array", "null"], "description": "当前待决或反应，空表示确认没有，null 表示未知",
+                "items": {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "actor": {"type": ["string", "null"]}, "choice": {"type": "string"}}, "additionalProperties": false}},
+    "unknown": {"type": "array", "items": {"enum": ["weather", "pending"]}, "description": "明确标为未知、待核的项"},
+    "unchecked": {"type": "object", "additionalProperties": {"type": "string"}, "description": "回合、节点里没能与存档核对的项 -> 原因"},
+    "sources": {
+     "type": "object",
+     "description": "各项的来源",
+     "required": ["turn", "sop", "first", "weather", "settled", "pending"],
+     "additionalProperties": {
+      "type": "object",
+      "required": ["by"],
+      "properties": {
+       "by": {"enum": ["save", "host_read", "player", "model_read", "scenario", "derived", "undecided", "not_due", "unknown"]},
+       "detail": {"type": "string"},
+       "source": {"type": "object", "description": "模型读图时给的出处"},
+       "confirmed_by": {"const": "player"}
+      },
+      "additionalProperties": false,
+      "if": {"properties": {"by": {"const": "model_read"}}},
+      "then": {"required": ["source", "confirmed_by"]}
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "pack": {
+   "type": "object",
+   "description": "turn_tools 和 perception 的入参。dir 即 pack_dir，sector 即 sector_path",
+   "required": ["dir", "id", "version", "sha256", "origin", "tables", "sector", "sector_sha256"],
+   "properties": {
+    "dir": {"type": "string", "description": "数据包目录，内有 pack.json"},
+    "id": {"type": "string", "description": "清单的 id，同时用作 ctx 的 pack_id 和 module_id"},
+    "version": {"type": "string", "description": "清单的 version，用作 ctx 的 pack_version"},
+    "sha256": {"type": "string", "description": "pack.json 的指纹"},
+    "origin": {"enum": ["found", "created"], "description": "found 为已有的数据包，created 为启动阶段在项目目录里新建"},
+    "tables": {"type": "array", "items": {"type": "string"}, "description": "清单里列出的表"},
+    "sector": {"type": ["string", "null"], "description": "为本局初设标定的区域文件，没有时为 null"},
+    "sector_sha256": {"type": ["string", "null"]},
+    "weather": {"type": ["string", "null"], "description": "清单 files.weather 指向的天气表，没有时为 null。这一项加入之前封存的交接包没有此字段，按没有登记处理"},
+    "weather_sha256": {"type": ["string", "null"], "description": "天气表的文件指纹（文件字节的 sha256），封存时登记"}
+   },
+   "additionalProperties": false
+  },
+  "data": {
+   "type": "object",
+   "required": ["counters", "map", "reinforcements", "victory"],
+   "properties": {"counters": {"$ref": "#/definitions/data"}, "map": {"$ref": "#/definitions/data"},
+                  "reinforcements": {"$ref": "#/definitions/data"}, "victory": {"$ref": "#/definitions/data"}},
+   "additionalProperties": false
+  },
+  "inherited": {"type": "object", "description": "从别的项目沿用的步骤：步骤名 -> {project, startup, step}"}
+ }
+}

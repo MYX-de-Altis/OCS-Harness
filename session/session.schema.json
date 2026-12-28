@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OCS 对局配置 session.json",
+  "type": "object",
+  "required": ["schema", "game_id", "game", "mode", "revision", "sides", "seats", "bindings"],
+  "additionalProperties": false,
+  "definitions": {
+    "name": {"type": "string", "pattern": "^[\\w.-]+$", "maxLength": 64},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "node": {
+      "type": "object",
+      "required": ["turn", "sop"],
+      "additionalProperties": false,
+      "properties": {"turn": {"type": "integer", "minimum": 1}, "sop": {"type": "integer", "minimum": 0}}
+    },
+    "file": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/definitions/sha256"},
+        "bytes": {"type": "integer", "minimum": 0},
+        "name": {"type": "string"},
+        "version": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    },
+    "seat": {
+      "type": "object",
+      "required": ["control"],
+      "additionalProperties": false,
+      "properties": {
+        "control": {"enum": ["harness", "opponent"], "description": "harness 为本机代管，opponent 为外部对手，不建任何私有目录"},
+        "permission": {"enum": ["execute", "plan_only"]},
+        "delegated": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "defaults": {"type": "object"},
+        "authors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "L4": {"enum": ["player", "model"]}, "ORG": {"enum": ["player", "model"]},
+            "L3": {"enum": ["player", "model"]}, "L2": {"enum": ["player", "model"]},
+            "L1": {"enum": ["player", "model"]}, "L0": {"enum": ["player", "model"]}
+          }
+        },
+        "budget": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+        "trust": {"type": "array", "items": {"enum": ["L4", "ORG", "L3", "L2", "L1", "L0", "choice"]}},
+        "tools": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}, "minItems": 1}},
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"player": {"$ref": "#/definitions/sha256"}}
+        },
+        "stop": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/node"}]},
+        "plan": {"type": ["string", "null"], "description": "方向台导出的方案 JSON。装配时复制进本席位目录"}
+      },
+      "if": {"properties": {"control": {"const": "opponent"}}},
+      "then": {"maxProperties": 1}
+    }
+  },
+  "properties": {
+    "schema": {"const": "ocs-session/1"},
+    "game_id": {"$ref": "#/definitions/name", "description": "本局唯一编号，也是对局目录名"},
+    "title": {"type": "string"},
+    "game": {"$ref": "#/definitions/name", "description": "游戏代号，写进调度器和记忆库的 scope"},
+    "mode": {"enum": ["formal", "plan_only", "simulation", "review"]},
+    "revision": {"type": "integer", "minimum": 1, "description": "本文件每次改动加一"},
+    "created": {"type": "string"},
+    "updated": {"type": "string"},
+    "sides": {"type": "array", "items": {"$ref": "#/definitions/name"}, "minItems": 2, "maxItems": 2, "uniqueItems": true},
+    "seats": {"type": "object", "minProperties": 2, "maxProperties": 2, "additionalProperties": {"$ref": "#/definitions/seat"}},
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "module": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/file"}]},
+        "start_vsav": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/file"}]},
+        "vlogs": {"type": "array", "items": {"$ref": "#/definitions/file"}},
+        "scenario": {
+          "anyOf": [{"type": "null"}, {
+            "type": "object",
+            "required": ["id"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "title": {"type": "string"},
+              "path": {"type": "string", "description": "剧本文件"},
+              "entry": {"type": "string", "description": "剧本在模组包内的条目名"},
+              "sha256": {"$ref": "#/definitions/sha256"}
+            }
+          }]
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "series": {"type": "string"},
+        "version": {"type": "string", "description": "本局规则组合的版本标记"},
+        "sop": {"type": ["string", "null"], "description": "时序表 CSV，缺省用 OCS 4.3 标准 34 节点"},
+        "index": {"type": ["string", "null"], "description": "记忆库规则索引，缺省用记忆库自带的"}
+      }
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "turn": {"type": "integer", "minimum": 1},
+        "sop": {"type": "integer", "minimum": 0},
+        "first": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/name"}]}
+      }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "memory": {"type": "object", "additionalProperties": false, "properties": {"enabled": {"type": "boolean"}}},
+        "executor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"type": "string", "minLength": 1, "description": "turn.py、manual 或其他执行器的名称"},
+            "native_track": {"type": "boolean", "description": "模组有可靠的原生回合轨时为真"},
+            "execlog": {"type": "string", "minLength": 1, "description": "写入入口 vassal/gate.py 的执行账。正式线的 executed 只认其中已发布的批次"}
+          }
+        }
+      }
+    },
+    "scheduler": {"type": "object", "description": "原样并入调度器配置的其余字段，如 facts、semantic_cache"},
+    "visibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"hidden_information": {"type": "boolean", "description": "为真时回档核对只比指纹，不列算子"}}
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "side", "mode", "parent"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/definitions/name"},
+          "side": {"$ref": "#/definitions/name"},
+          "mode": {"enum": ["simulation"]},
+          "parent": {"$ref": "#/definitions/name"},
+          "from": {"type": "object"},
+          "created": {"type": "string"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "closed": {
+      "anyOf": [{"type": "null"}, {
+        "type": "object",
+        "required": ["at", "mode_before", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "at": {"type": "string"},
+          "mode_before": {"enum": ["formal", "plan_only", "simulation"]},
+          "final": {"type": "boolean"},
+          "result": {"type": "string"},
+          "reason": {"type": "string", "minLength": 1},
+          "by": {"type": "string"}
+        }
+      }]
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"mode": {"const": "review"}}}, "then": {"required": ["closed"], "properties": {"closed": {"type": "object"}}}},
+    {"if": {"properties": {"mode": {"enum": ["formal", "plan_only"]}}},
+     "then": {"properties": {"bindings": {"required": ["module", "start_vsav"],
+                                           "properties": {"module": {"type": "object"}, "start_vsav": {"type": "object"}}}}}}
+  ]
+}

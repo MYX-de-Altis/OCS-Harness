@@ -1,0 +1,14 @@
+id,rev,kind,level,scope,visibility,since,until,title,links,file
+RULESET,1,rules,M5,DEMO/main,public,1,,本局采用的规则组合,,M5/RULESET.json
+CAM,1,campaign,M4,DEMO/main,Axis,1,,演示剧本，非正式对局,RULESET,M4/CAM.json
+ORDER,1,directive,M4,DEMO/main,Axis,1,,不得替对手决定，保留后续机动力,CAM,M4/ORDER.json
+G1,1,grand,M3,DEMO/main,Axis,1,,打开通往主目标的通道,CAM,M3/G1.json
+G2,1,grand,M3,DEMO/main,Axis,1,,保持侧翼安全,CAM,M3/G2.json
+D1,1,direction,M3,DEMO/main,Axis,1,,中央方向,G1|G2|ORDER,M3/D1.json
+D2,1,direction,M3,DEMO/main,Axis,1,,侧翼方向,G2|ORDER,M3/D2.json
+S1,1,strategy,M3,DEMO/main,Axis,1,,先打开桥头，再让后续兵力通过,D1|ORDER,M3/S1.json
+S2,1,strategy,M3,DEMO/main,Axis,1,,维持侧翼道路控制,D2|ORDER,M3/S2.json
+P1,1,turn,M2,DEMO/main,Axis,1,,T1 移动结束前打开通路,S1,M2/P1.json
+T1B,1,task,M1,DEMO/main,Axis,1,,使桥头能够通行,P1|D1|ORDER|INT1,M1/T1B.json
+INT1,1,estimate,M1,DEMO/main,Axis,2,,敌军可能从侧翼增援,D1,M1/INT1.json
+A1,1,execution,M0,DEMO/main,Axis,4,,攻方已支付，守方待决,T1B,M0/A1.json

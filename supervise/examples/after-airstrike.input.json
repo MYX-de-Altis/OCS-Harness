@@ -1,0 +1,24 @@
+{
+  "phase": "after",
+  "side": "Axis",
+  "point": "T1/7",
+  "clock": {"turn": 1, "sop": 7, "first": "Axis"},
+  "snapshot": "s1",
+  "pending": null,
+  "facts": {"route": "blocked", "blockers": 1, "air": 0, "sp_reserve": 2, "bridge": "intact", "ground_path": "clear"},
+  "plans": {"L4": {"status": "valid", "version": 1}, "ORG": {"status": "valid", "version": 1},
+            "L3:D1": {"status": "valid", "version": 1}, "L2:1": {"status": "valid", "version": 1}},
+  "receipt": {"status": "confirmed", "start": "s0", "snapshot": "s1", "events": ["T1.010"], "more": true,
+              "spent": {"air_sorties": 1}},
+  "batch": null,
+  "item": {
+    "id": "bridge", "level": "L1", "kind": "task", "sop": [7, 8], "status": "active",
+    "spent": {"air_sorties": 1},
+    "track": [
+      {"kind": "accept", "point": "T1/7", "snapshot": "s0", "metrics": {"route_open": "blocked", "blockers": 1}},
+      {"kind": "execute", "step": "9-EXECUTE", "point": "T1/7", "batch": "0f3a", "start": "s0", "snapshot": "s1",
+       "events": ["T1.010"], "spent": {"air_sorties": 1}, "metrics": null, "contingency": null}
+    ]
+  },
+  "delegation": "见 bridge.delegation.json。测试和下面的命令在运行时把它填进来"
+}

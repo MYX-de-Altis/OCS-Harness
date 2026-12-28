@@ -1,0 +1,108 @@
+{
+ "schema": "ocs.roles/1",
+ "note": "推演阶段用户的三种角色。角色只决定谁主持决策和主对话能做什么；进场的默认实权见各角色的 permission（roles.entry.default_permission）；不替代会话模式、授权和停点。",
+ "actions": {
+  "query": "只读查询、计算、读启动交接包",
+  "local_loop": "指定层级的局部推理，只返回建议",
+  "full_loop": "持续运行完整推演循环",
+  "execute_one": "执行一项有权执行的批次后立即交还（对弈者、观察者席位默认有权，主导者须用户授权，子任务须受委托）",
+  "decide_own_side": "为受托的一方作作战决定",
+  "decide_other_side": "为另一方作任何决定",
+  "dispatch": "向各方会话投递交接、核对回执",
+  "report": "每个玩家回合结束后汇报"
+ },
+ "entries": {
+  "note": "宿主内部入口（roles.access.guard 认识的动作名，不单列为角色动作）。needs：借用哪项角色动作，按序取第一个在本会话表内的；kinds：只限这些调用身份。",
+  "publish": {"text": "发布一份有权发布的局部计划（授权规则同 execute_one）", "needs": ["execute_one"]},
+  "submit": {"text": "经共同盘面的唯一入口登记本方一项行动或公共推进的回执（含玩家动手后报回的）", "needs": ["decide_own_side", "execute_one"]},
+  "submit_execute": {"text": "经共同盘面的唯一入口由本机执行器正式执行一项行动或推进", "needs": ["decide_own_side", "execute_one"]},
+  "recover": {"text": "核清本方不明回执（按原回执补账，不重做）", "needs": ["decide_own_side", "execute_one"]},
+  "coordinator_end": {"text": "协调者有证据地提前结束本次推演（不判胜负）", "needs": ["dispatch"], "kinds": ["coordinator"]},
+  "omniscient_view": {"text": "启用或读取观察者的全知视角（玩家本人另须授权 by=user）", "needs": ["report"], "kinds": ["coordinator"]},
+  "declare_option": {"text": "登记用户声明启用的可选规则", "needs": ["query"], "kinds": ["main", "coordinator"]},
+  "sync": {"text": "把共同盘面上已确认的事件按视角补同步给各方（roles.sync；不落子、不派发游戏动作）", "needs": ["decide_own_side", "execute_one", "dispatch"]}
+ },
+ "model": {
+  "note": "模型可见资料的总边界。宿主持有目录、数据库和原始启动包；模型只收到获准的角色说明、当前任务和本方可见投影（roles.entry.brief、seat_packet、model_input）。refuse 并入每种角色、每个会话的拒绝边界。",
+  "refuse": ["不读取、不索要宿主目录、数据库路径或原始启动包；资料只取宿主给出的投影",
+             "不读取、不索要另一方的分方资料，收到时不使用并报告宿主",
+             "不凭阵营名替别的会话领取资料，领取须用宿主签发的会话身份"]
+ },
+ "formal": ["execute_one", "publish", "submit_execute"],
+ "drive": ["full_loop", "decide_own_side", "execute_one", "publish", "submit_execute"],
+ "roles": {
+  "opponent": {
+   "title": "对弈者",
+   "user": "用户执一方，主对话执另一方",
+   "main_dialog": "一方的独立棋手：只用本 Harness 推演，持续运行完整循环",
+   "decides": "主对话决定受托方的行动；用户决定自己一方",
+   "seats": "受托方一个席位；用户一方登记为外部对手，不建私有目录",
+   "permission": {"default": "execute", "text": "进场即有执行权，本机执行器的执行和推进不需要用户授权；用户可显式要 plan_only 自己动手"},
+   "allow": ["query", "local_loop", "full_loop", "decide_own_side", "execute_one"],
+   "deny": ["decide_other_side", "dispatch", "report"],
+   "duties": ["只为受托的一方作作战决定，轮到用户一方时交还用户", "持续运行完整循环，按停点规则继续或停下",
+              "行动前先确认已读到最新的盘面和时点", "只经本方席位的提交入口落子"],
+   "refuse": ["不替用户一方作任何决定", "不派发交接、不汇报，不管理别的会话",
+              "派出的子任务不得超出本方权限，也不得带回对方资料；子任务默认不能执行，须明确委托"],
+   "stops": {
+    "continue": ["工具查询", "己方模型决策", "阶段查漏", "可自动恢复的交接"],
+    "ask_user": ["轮到用户一方作选择", "需要用户裁定的歧义", "授权不够", "无法自动恢复的阻塞"],
+    "on_wait": "保存问题编号、合法选项、影响和恢复位置；收到答复后从原处续接，不重复执行"
+   },
+   "entry": "host_adapter.play.PlayerLoop，经 roles.entry.player_loop() 打开；只办一项时经 roles.entry.local_request()"
+  },
+  "director": {
+   "title": "主导者",
+   "user": "用户主持决策",
+   "main_dialog": "参谋：按用户指令调用工具或指定层级的小循环，提供分析，或完成已获授权的单项操作",
+   "decides": "用户决定目标和授权范围",
+   "seats": "用户所在一方一个席位；另一方登记为外部对手",
+   "permission": {"default": "plan_only", "text": "正式入口须用户授权：单次授权只管一项；长期执行权由用户授予，直到用户取消"},
+   "allow": ["query", "local_loop", "execute_one"],
+   "deny": ["full_loop", "decide_own_side", "decide_other_side", "dispatch", "report"],
+   "duties": ["按用户当前这一条指令调用工具或指定层级的局部推理，只返回建议",
+              "已获授权的单项操作执行一项后立即交还", "指令完成、出现新的选择或需要扩大范围时停下问用户"],
+   "refuse": ["不自行持续运行完整循环", "不替任何一方作作战决定，决定由用户作出",
+              "单次授权只覆盖当前这一条指令，不扩大、不沿用到下一条；长期执行权只由用户授予和取消，不得自行主张"],
+   "stops": {
+    "continue": ["本次指令范围内的查询和局部推理"],
+    "ask_user": ["指令完成", "出现新的选择、额外费用或需要扩大范围", "没有新依据"],
+    "on_wait": "每次调用绑定目标、范围、可用工具、预算和停止条件；完成即返回，单次授权只覆盖当前这一条指令，长期执行权直到用户取消"
+   },
+   "entry": "host_adapter.staff.Consultation 和 execute_one，经 roles.entry.consultation()、roles.entry.execute_one() 打开"
+  },
+  "observer": {
+   "title": "观察者",
+   "user": "用户旁观",
+   "main_dialog": "协调者：管理双方各一个新会话，核对交接，在每个玩家回合结束时汇报",
+   "decides": "两个独立会话分别掌握己方；协调者不替任何一方作战术选择",
+   "seats": "双方各一个席位，各自继承启动成果中本方可见的部分和本方记忆",
+   "permission": {"default": "execute", "text": "双方席位进场即有执行权，执行和推进不需要用户授权；协调者没有任何执行权"},
+   "allow": ["query", "dispatch", "report"],
+   "deny": ["full_loop", "local_loop", "execute_one", "decide_own_side", "decide_other_side"],
+   "duties": ["管理双方各一个独立会话，投递交接、核对回执", "每个玩家回合结束时汇报",
+              "双方盘面不一致、某方会话失联或到达停止条件时问用户"],
+   "refuse": ["不替任何一方作战术选择或落子", "不领取任何一方的分方资料，只看公共摘要",
+              "不把一方的资料转给另一方，汇报里的观察者信息不回流到任何一方"],
+   "seat_session": {
+    "duty": "一方的独立棋手：只为本方作决定，经本方席位持续推演",
+    "allow": ["query", "local_loop", "full_loop", "decide_own_side", "execute_one"],
+    "deny": ["decide_other_side", "dispatch", "report"],
+    "duties": ["只为本方作决定", "只经本方席位的提交入口落子", "行动前先确认已读到最新的盘面和时点"],
+    "refuse": ["不替另一方作任何决定", "不派发交接、不汇报，不管理别的会话",
+               "派出的子任务不得超出本方权限，也不得带回对方资料；子任务默认不能执行，须明确委托"]
+   },
+   "stops": {
+    "continue": ["有权方行动", "换方时自动交接", "每个玩家回合结束自动汇报"],
+    "ask_user": ["双方盘面不一致", "某方会话建立失败或失联", "到达约定的停止条件"],
+    "on_wait": "汇报不需要用户确认即可继续；汇报里的观察者信息不得回流到任何一方"
+   },
+   "entry": "roles.observer.Observer；分方会话只办一项时经 roles.entry.local_request()"
+  }
+ },
+ "switch": {
+  "note": "换角色与换边已获用户准许：先用 --preview 看影响，它不写文件。正式切换由 roles.entry.switch 交 roles.transition 办：冻结提交、核清在途、迁移席位、重建会话，然后生效；须由宿主给出会话适配器（命令行 --host），缺了在动手之前拒绝。涉及新会话的路线还须请求干净会话（--clean-session），是否真的隔离以宿主核验为准。用户给过的长期执行权默认保留，要取消加 --revoke-execute。",
+  "same_side": ["opponent>director", "director>opponent"],
+  "needs_clean_session": ["observer>opponent", "observer>director"]
+ }
+}

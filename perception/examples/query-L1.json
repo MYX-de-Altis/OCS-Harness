@@ -1,0 +1,8 @@
+{
+ "protocol": "ocs-perception/query/1",
+ "level": "L1",
+ "side": "Axis",
+ "first": "Axis",
+ "focus": {"target": "B20.25", "hexes": ["B19.25", "B19.26", "B20.25"], "units": ["ID162", "ID86"]},
+ "want": ["clock", "coverage", "control", "strength", "moves", "supply"]
+}

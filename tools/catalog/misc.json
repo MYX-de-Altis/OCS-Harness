@@ -1,0 +1,440 @@
+{
+  "catalog": "misc",
+  "note": "桥头演示、推演报告与本地向量服务。",
+  "defaults": {
+    "version": "1.0",
+    "dice": "none",
+    "writes": [],
+    "compat": {
+      "rules": [
+        "OCS 4.3"
+      ],
+      "modules": [
+        {
+          "module": "gbii-cb-6.22.0",
+          "status": "verified"
+        }
+      ],
+      "runtime": [
+        "python"
+      ]
+    },
+    "phases": {
+      "segments": "*",
+      "preconditions": []
+    },
+    "permissions": {
+      "roles": [
+        "player",
+        "reviewer",
+        "tool"
+      ],
+      "levels": "*",
+      "min_permission": "none",
+      "approval": "none"
+    },
+    "output": {
+      "format": "json"
+    },
+    "limits": []
+  },
+  "tools": [
+    {
+      "name": "bridge.run",
+      "group": "bridge",
+      "status": "experimental",
+      "title": "桥头案例离线文件协议",
+      "summary": "第一版局部实验：在冻结的桥头案例上新建会话、提交模型复评、查看状态、渲染单文件报告。每个已提交事件都对冻结案例重放。",
+      "side_effect": "simulate",
+      "dice": "enumerate",
+      "source": {
+        "path": "run.py",
+        "doc": "README.md"
+      },
+      "writes": [
+        {
+          "scope": "output",
+          "target": "param:folder",
+          "mode": "update",
+          "note": "会话目录；new 和 demo 新建"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "folder"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "new",
+                "submit",
+                "status",
+                "render",
+                "demo"
+              ]
+            },
+            "case": {
+              "type": "string",
+              "description": "案例目录，new 和 demo 必填，如 bridge"
+            },
+            "folder": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reply": {
+              "type": "string",
+              "description": "submit 的答复文件"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "模型和初始数据绑定桥头案例",
+        "new 的搜索深度、宽度等选项没有经入口暴露",
+        "不接管 VASSAL，不产生正式战果"
+      ],
+      "policy": {
+        "concurrency": {
+          "mode": "serial",
+          "key": [
+            "folder"
+          ]
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "run.py",
+        "stdout": "text",
+        "argv": [
+          "{op}",
+          {
+            "param": "case"
+          },
+          "{folder}",
+          {
+            "param": "reply"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bridge.offline",
+      "group": "bridge",
+      "status": "experimental",
+      "title": "桥头案例费用与精确概率",
+      "summary": "对冻结快照上的一组行动算费用和精确概率。无随机数，不写存档。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "offline.py",
+        "doc": "README.md"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "freeze",
+            "actions"
+          ],
+          "properties": {
+            "freeze": {
+              "type": "string",
+              "minLength": 1,
+              "description": "冻结快照，如 bridge/freeze.json"
+            },
+            "actions": {
+              "description": "行动列表、带 nodes 的战术请求，或它们的文件路径",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "array"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "nodes"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "只认桥头冻结快照里的行动编号和数据"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "offline.py",
+        "stdout": "json",
+        "argv": [
+          "{freeze}",
+          {
+            "param": "actions",
+            "json_file": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "bridge.freeze",
+      "group": "bridge",
+      "status": "experimental",
+      "title": "生成桥头冻结快照",
+      "summary": "只读一份已授权、无遮蔽的初设，导出紧凑的桥头案例快照。",
+      "side_effect": "read",
+      "source": {
+        "path": "freeze.py",
+        "doc": "README.md"
+      },
+      "compat": {
+        "runtime": [
+          "python",
+          "ocs_vassal_turn"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "output",
+          "target": "param:output",
+          "mode": "create_new"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "setup",
+            "output"
+          ],
+          "properties": {
+            "setup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calculator": {
+              "type": "string"
+            },
+            "output": {
+              "type": "string",
+              "minLength": 1
+            },
+            "skill": {
+              "type": "string",
+              "description": "ocs-vassal-turn 技能目录"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "verification": {
+        "method": "fingerprint",
+        "detail": "快照记录初设和计算器的 SHA-256"
+      },
+      "limits": [
+        "只适用于桥头案例对应的初设",
+        "默认到用户目录找 ocs-vassal-turn 技能"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "freeze.py",
+        "stdout": "text",
+        "argv": [
+          "{setup}",
+          {
+            "param": "calculator"
+          },
+          "{output}",
+          {
+            "opt": "--skill",
+            "param": "skill"
+          }
+        ]
+      }
+    },
+    {
+      "name": "report.render",
+      "group": "report",
+      "status": "available",
+      "title": "单文件离线报告",
+      "summary": "把一份结果数据嵌入 dashboard.html 模板，返回不依赖外部脚本、字体和服务的单文件 HTML 文本。不写文件。",
+      "side_effect": "compute",
+      "source": {
+        "path": "report.py",
+        "doc": "README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "declared",
+            "note": "模板的展示项按桥头实验的结果结构设计"
+          }
+        ]
+      },
+      "permissions": {
+        "roles": [
+          "player",
+          "reviewer",
+          "scheduler",
+          "tool"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result"
+          ],
+          "properties": {
+            "result": {
+              "description": "要嵌入的结果数据，不能含 NaN"
+            }
+          }
+        },
+        "example": {
+          "result": {
+            "steps": 0
+          }
+        }
+      },
+      "output": {
+        "format": "html"
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "只做嵌入，不校验结果结构"
+      ],
+      "invoke": {
+        "kind": "python",
+        "sys_path": ".",
+        "module": "report",
+        "function": "report",
+        "pass": "kwargs"
+      }
+    },
+    {
+      "name": "embedding.service",
+      "group": "embedding",
+      "status": "available",
+      "title": "本地向量服务启停",
+      "summary": "启动、停止或查看本机向量服务（127.0.0.1:17983，llama.cpp 加 Qwen3-Embedding）。记忆检索和语义规则检索依赖它。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "embedding/service.ps1",
+        "doc": "README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "与模组无关"
+          }
+        ],
+        "runtime": [
+          "powershell",
+          "embedding_service"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "service",
+          "target": "本机向量服务进程",
+          "mode": "update"
+        },
+        {
+          "scope": "cache",
+          "target": "embedding/local 的日志",
+          "mode": "append"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "player",
+          "scheduler"
+        ],
+        "min_permission": "plan_only"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "enum": [
+                "start",
+                "stop",
+                "status"
+              ]
+            }
+          }
+        },
+        "example": {
+          "action": "status"
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "verification": {
+        "method": "none",
+        "detail": "status 会探测服务端口"
+      },
+      "limits": [
+        "重启电脑后需重新 start，没有注册开机任务",
+        "只限本机回环地址",
+        "密钥、向量库和日志留在 embedding/local，不要共享"
+      ],
+      "policy": {
+        "concurrency": {
+          "mode": "exclusive",
+          "key": [
+            "embedding-service"
+          ]
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "powershell",
+        "script": "embedding/service.ps1",
+        "stdout": "text",
+        "argv": [
+          "{action}"
+        ]
+      }
+    }
+  ]
+}

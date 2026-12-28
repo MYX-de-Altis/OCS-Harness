@@ -1,0 +1,12 @@
+{
+  "id": "P2",
+  "level": "L2",
+  "rev": 1,
+  "title": "T1 扩张阶段后续部队前出",
+  "parent": "S1",
+  "issued_by": "L3:D1",
+  "window": {"from": {"turn": 1, "sop": 14}, "deadline": {"turn": 1, "sop": 16}},
+  "criteria": [{"id": "exploit", "text": "前出任务验收达成", "condition": {"goal": "T2A", "is": "achieved"}}],
+  "bind": {"plan": "L2:1", "invalidate": ["L2:1"]},
+  "note": "09.08 测试夹具，虚构数据"
+}

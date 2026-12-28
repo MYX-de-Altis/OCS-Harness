@@ -1,0 +1,6 @@
+rule_id,topic,edition,section,page,applies,summary,also_check
+R2,sequence,OCS 4.3,2.2–2.3,3,standard,反应由对方执行，移动环节与战斗环节分开。,2.4|scenario
+R8,overrun,OCS 4.3,8.0–8.1,13,movement_segment,核阶段起点同堆、自然进入费、剩余 MP，每次突袭付 3 MP。,R9|terrain|fuel|mode
+R9,combat_order,OCS 4.3,9.0–9.2,14,combat_or_overrun,攻方先付，守方决定后再处理双方 AR、地形赔率与奇袭。,R12|9.5|9.8
+R12,combat_supply,OCS 4.3,12.4,23,combat_or_overrun,一般每攻击步 1T。守方不超过 1 RE 用 1T，超过用 2T，可不付而减半防守。,R10|12.3|game_exceptions
+R10,internals,OCS 4.3,12.10a–d,26,internal_stock,查常规补给可得性、仅建制车可供的例外、Low 和 Exhausted 状态，不可借用他人储备。,12.3|9.5

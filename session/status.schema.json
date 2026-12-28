@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OCS 对局状态查询的答复 ocs-session-status/1",
+  "type": "object",
+  "required": ["protocol", "game_id", "game", "mode", "revision", "closed", "sides", "viewer", "versions", "bindings", "seats"],
+  "additionalProperties": false,
+  "definitions": {
+    "next": {
+      "type": "object",
+      "required": ["who", "action"],
+      "properties": {
+        "who": {"type": "string", "description": "player、model、executor、tool、session、nobody，或对方的阵营名"},
+        "action": {"type": "string", "description": "指令种类，或 assemble、step、resume、continue、closed"},
+        "id": {"type": "string"},
+        "reason": {"type": ["string", "null"]}
+      }
+    },
+    "run_state": {"enum": ["unassembled", "running", "waiting", "paused", "frozen", "stopped", "closed"]},
+    "full": {
+      "type": "object",
+      "required": ["control", "identity", "mode", "assembled", "authority", "components", "problems", "run_state", "next"],
+      "properties": {
+        "control": {"const": "harness"},
+        "identity": {"type": "object", "required": ["key", "game_id", "side", "branch", "mode", "ledger", "memory_scope"]},
+        "mode": {"enum": ["formal", "plan_only", "simulation", "review"]},
+        "assembled": {"type": "boolean"},
+        "authority": {"type": "object", "required": ["permission", "delegated", "authors", "stop", "token_required"]},
+        "authority_live": {"type": "object", "required": ["permission", "delegated", "defaults", "authors", "stop"]},
+        "components": {"type": "object", "required": ["scheduler", "memory", "board", "executor"]},
+        "scheduler": {"type": "object", "required": ["seq", "clock", "node", "snapshot", "pending", "frozen", "stopped", "plans", "items", "open"]},
+        "instruction": {"type": ["object", "null"]},
+        "control_state": {
+          "type": "object",
+          "required": ["state", "holder", "queued"],
+          "properties": {"state": {"enum": ["running", "paused"]}, "holder": {"enum": ["model", "player"]},
+                         "queued": {"type": "integer"}}
+        },
+        "run_state": {"$ref": "#/definitions/run_state"},
+        "next": {"$ref": "#/definitions/next"},
+        "memory": {"type": "object", "required": ["scope", "viewer", "seq", "snapshot", "issues"]},
+        "handoff": {"type": ["string", "null"]},
+        "problems": {"type": "array", "items": {"type": "string"}},
+        "branches": {"type": "array", "items": {"$ref": "#/definitions/full"}}
+      }
+    },
+    "public": {
+      "type": "object",
+      "required": ["control", "assembled", "run_state"],
+      "additionalProperties": false,
+      "properties": {
+        "control": {"const": "harness"},
+        "assembled": {"type": "boolean"},
+        "run_state": {"$ref": "#/definitions/run_state"},
+        "clock": {"type": "object"},
+        "node": {"type": "string"},
+        "waiting_on": {"type": "string"}
+      }
+    },
+    "opponent": {
+      "type": "object",
+      "required": ["control"],
+      "additionalProperties": false,
+      "properties": {"control": {"const": "opponent"}}
+    }
+  },
+  "properties": {
+    "protocol": {"const": "ocs-session-status/1"},
+    "game_id": {"type": "string"},
+    "title": {"type": "string"},
+    "game": {"type": "string"},
+    "mode": {"enum": ["formal", "plan_only", "simulation", "review"]},
+    "revision": {"type": "integer"},
+    "closed": {"type": ["object", "null"]},
+    "sides": {"type": "array", "minItems": 2, "maxItems": 2},
+    "viewer": {"type": ["string", "null"]},
+    "versions": {"type": "object", "required": ["session_revision", "module", "start_vsav", "scenario", "rules"]},
+    "bindings": {"type": "object", "required": ["ok", "problems"]},
+    "seats": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [{"$ref": "#/definitions/full"}, {"$ref": "#/definitions/public"}, {"$ref": "#/definitions/opponent"}]
+      }
+    }
+  }
+}

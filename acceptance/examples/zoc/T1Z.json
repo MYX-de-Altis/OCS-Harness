@@ -1,0 +1,32 @@
+{
+  "id": "T1Z",
+  "level": "L1",
+  "rev": 1,
+  "title": "打开桥头通路（含敌 ZOC 判据）",
+  "parent": "P1",
+  "parent_rev": 1,
+  "issued_by": "L2:1",
+  "authority": ["player", "L2:1"],
+  "window": {"from": {"turn": 1, "sop": 7}, "deadline": {"turn": 1, "sop": 8}},
+  "criteria": [
+    {"id": "defender-out", "text": "攻击 B20.25 后守军退出该格",
+     "condition": {"all": [
+       {"event": {"type": "combat", "hex": "B20.25", "result": "retreat"}},
+       {"count": "units", "where": {"side": "Allied", "hex": "B20.25"}, "op": "==", "value": 0,
+        "requires": [["hexes", "B20.25"]]}
+     ]}},
+    {"id": "route-open", "text": "通路 B20.25、B20.26、B21.26 无 Allied 单位且不在其 ZOC 内",
+     "condition": {"id": "route-open", "text": "通路 B20.25、B20.26、B21.26 无 Allied 单位且不在其 ZOC 内",
+       "all": [
+         {"id": "units-clear", "text": "路线格无 Allied 单位", "count": "units",
+          "where": {"side": "Allied", "hex": {"op": "in", "value": ["B20.25", "B20.26", "B21.26"]}},
+          "op": "==", "value": 0,
+          "requires": [["hexes", "B20.25"], ["hexes", "B20.26"], ["hexes", "B21.26"]]},
+         {"id": "zoc:B20.25", "text": "B20.25 不在 Allied ZOC 内", "fact": ["hexes", "B20.25", "zoc", "Allied"], "op": "==", "value": []},
+         {"id": "zoc:B20.26", "text": "B20.26 不在 Allied ZOC 内", "fact": ["hexes", "B20.26", "zoc", "Allied"], "op": "==", "value": []},
+         {"id": "zoc:B21.26", "text": "B21.26 不在 Allied ZOC 内", "fact": ["hexes", "B21.26", "zoc", "Allied"], "op": "==", "value": []}
+       ]}}
+  ],
+  "bind": {"item": "bridge-zoc", "invalidate": ["L2:1"]},
+  "note": "虚构示例（09.06）。route-open 与 acceptance/route.py 的 route_open(['B20.25','B20.26','B21.26'], 'Allied') 生成结果一致，由测试核对"
+}

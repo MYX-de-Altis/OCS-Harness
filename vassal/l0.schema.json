@@ -1,0 +1,218 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ocs-l0-batch/1",
+  "title": "L0 行动参数。批次是原生动作列表，或一份参数单",
+  "version": 1,
+  "definitions": {
+    "event": {"type": "string", "pattern": "^[\\w.-]+$", "maxLength": 80},
+    "text": {"type": "string", "minLength": 1, "maxLength": 400, "pattern": "^[^\\r\\n\\t\\\\\"\\u001b]+$"},
+    "id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "place": {
+      "description": "格号、算子 ID、堆 ID，或 [地图名, x, y]",
+      "oneOf": [
+        {"$ref": "#/definitions/id"},
+        {"type": "array", "items": [{"type": "string"}, {"type": "integer"}, {"type": "integer"}], "minItems": 3, "maxItems": 3}
+      ]
+    },
+    "side": {"type": "string", "minLength": 1, "maxLength": 40},
+    "amount": {"type": "integer", "minimum": 1, "maximum": 4000},
+    "sop": {"type": "integer", "minimum": 0, "maximum": 99},
+    "ids": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1, "uniqueItems": true},
+    "payer": {
+      "description": "单来源 source，或多来源 sources（各给 amount_T，合计须等于费用；任一来源不足整笔拒绝，见 logistics.payment_parts）",
+      "type": "object", "additionalProperties": false, "oneOf": [{"required": ["source"]}, {"required": ["sources"]}],
+      "properties": {"source": {"$ref": "#/definitions/id"}, "hq": {"$ref": "#/definitions/id"}, "formation": {"$ref": "#/definitions/id"},
+                     "sources": {"$ref": "#/definitions/split"}}
+    },
+    "split": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "required": ["source", "amount_T"], "additionalProperties": false,
+                "properties": {"source": {"$ref": "#/definitions/id"}, "hq": {"$ref": "#/definitions/id"}, "amount_T": {"$ref": "#/definitions/amount"}}}
+    },
+    "fuel_payer": {
+      "description": "燃油付款。fuel_hq 为 HQ 法（12.5c B）：该 HQ 未加油时须给 source 或 sources 付 1 SP；已加油时可只给 fuel_hq。source 与 sources、fuel_hq 与 formation 互斥，由 logistics.fuel_method 核",
+      "type": "object", "additionalProperties": false,
+      "anyOf": [{"required": ["source"]}, {"required": ["sources"]}, {"required": ["fuel_hq"]}],
+      "properties": {"source": {"$ref": "#/definitions/id"}, "hq": {"$ref": "#/definitions/id"}, "formation": {"$ref": "#/definitions/id"},
+                     "sources": {"$ref": "#/definitions/split"}, "fuel_hq": {"$ref": "#/definitions/id"}}
+    },
+    "combat_payer": {
+      "description": "进攻战斗补给（overrun、regular）。同 payer，另可给 internal：改用自身内部储备的参战单位（12.10），其余参战单位由 source 或 sources 付图上 SP（12.10g 单位间混用）；全部单位都用内部储备时只给 internal。内部储备只为战斗补给，吃补给和炮击的 payer 不接受。source 与 sources 互斥、internal 须为参战单位且不与图上来源冲突，由 check.py 与 ground_combat.attack_supply 核",
+      "type": "object", "additionalProperties": false,
+      "anyOf": [{"required": ["source"]}, {"required": ["sources"]}, {"required": ["internal"]}],
+      "properties": {"source": {"$ref": "#/definitions/id"}, "hq": {"$ref": "#/definitions/id"}, "formation": {"$ref": "#/definitions/id"},
+                     "sources": {"$ref": "#/definitions/split"}, "internal": {"$ref": "#/definitions/ids"},
+                     "auto_internal": {"type": "boolean", "description": "图上补给付不出时是否自动改用内部储备，缺省 true；false 为不改，不足即不成立"}}
+    },
+    "common": {
+      "description": "每条原生动作都有的字段。task 指向它来自哪个上层任务，purpose 说明用途，二者只进日志和映射表",
+      "type": "object", "required": ["event", "action"],
+      "properties": {
+        "event": {"$ref": "#/definitions/event"},
+        "action": {"type": "string"},
+        "task": {"type": ["string", "integer"]},
+        "purpose": {"$ref": "#/definitions/text"}
+      }
+    },
+    "actions": {
+      "move": {"required": ["ids", "path"], "properties": {
+        "ids": {"$ref": "#/definitions/ids"},
+        "path": {"type": "array", "items": {"$ref": "#/definitions/place"}, "minItems": 1}}},
+      "set_state": {"required": ["id", "state", "value"], "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "state": {"enum": ["mode", "active", "reduced", "fueled", "limited", "losses", "level", "hits"]},
+        "value": {"type": ["string", "boolean", "integer"]},
+        "from": {"type": ["string", "boolean", "integer"]}}},
+      "marker": {"required": ["operation"], "properties": {
+        "operation": {"enum": ["place", "move", "remove"]},
+        "type": {"type": "string", "minLength": 1},
+        "target": {"$ref": "#/definitions/place"},
+        "id": {"$ref": "#/definitions/id"},
+        "alias": {"type": "string", "pattern": "^@[a-zA-Z0-9_-]+$"}}},
+      "spend": {"required": ["side", "source", "amount_T"], "properties": {
+        "side": {"$ref": "#/definitions/side"}, "source": {"$ref": "#/definitions/place"},
+        "amount_T": {"$ref": "#/definitions/amount"}, "paths": {"type": "array"}}},
+      "receive": {"required": ["side", "destination", "amount_T"], "properties": {
+        "side": {"$ref": "#/definitions/side"}, "destination": {"$ref": "#/definitions/place"},
+        "amount_T": {"$ref": "#/definitions/amount"}}},
+      "transfer": {"required": ["side", "source", "destination", "amount_T"], "properties": {
+        "side": {"$ref": "#/definitions/side"}, "source": {"$ref": "#/definitions/place"},
+        "destination": {"$ref": "#/definitions/place"}, "amount_T": {"$ref": "#/definitions/amount"}}},
+      "refit": {"required": ["side", "base", "level", "ids", "source"], "properties": {
+        "side": {"$ref": "#/definitions/side"}, "base": {"$ref": "#/definitions/place"},
+        "level": {"type": "integer", "minimum": 1, "maximum": 9},
+        "ids": {"$ref": "#/definitions/ids"}, "source": {"$ref": "#/definitions/place"}}},
+      "roll": {"required": ["count"], "properties": {
+        "count": {"type": "integer", "minimum": 1, "maximum": 20},
+        "source": {"enum": ["local", "vassal"]},
+        "weather_sha": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+        "weather_choice": {"$ref":"#/definitions/text"},
+        "dice": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 6}, "minItems": 1, "maxItems": 20}}},
+      "lookup": {"required": ["roll", "table"], "properties": {
+        "roll": {"$ref": "#/definitions/event"}, "table": {"enum": ["crt", "barrage"]},
+        "attack": {"type": "number", "minimum": 0}, "defense": {"type": "number", "minimum": 0},
+        "terrain": {"type": "string"}, "drm": {"type": "integer"}, "shift": {"type": "integer"},
+        "strength": {"type": "number", "exclusiveMinimum": 0}}},
+      "phase": {"required": ["expected", "next"], "properties": {
+        "expected": {"$ref": "#/definitions/sop"}, "next": {"$ref": "#/definitions/sop"},
+        "first": {"$ref": "#/definitions/side"}, "sync_reason": {"$ref": "#/definitions/text"},
+        "turn_marker": {"$ref": "#/definitions/id"}, "date_position": {"$ref": "#/definitions/place"},
+        "month_marker": {"$ref": "#/definitions/id"}, "month_position": {"$ref": "#/definitions/place"}}},
+      "cleanup": {"required": ["side"], "properties": {"side": {"$ref": "#/definitions/side"}}},
+      "menu": {"required": ["id", "command"], "properties": {
+        "id": {"$ref": "#/definitions/id"}, "command": {"type": "string", "minLength": 1}}},
+      "note": {"required": ["text"], "properties": {"text": {"$ref": "#/definitions/text"},
+        "source":{"const":"vassal"}, "count":{"const":0}, "weather_choice":{"$ref":"#/definitions/text"},
+        "weather_sha":{"type":"string","pattern":"^[a-f0-9]{64}$"}}},
+      "checkpoint": {"required": ["pending"], "properties": {"pending": {"type": "object", "minProperties": 1}}},
+      "resume": {"required": ["pending", "decision"], "properties": {
+        "pending": {"type": "object", "minProperties": 1}, "decision": {}}}
+    },
+    "air_cargo": {
+      "description": "14.9a 空运或空降的货物：同一出发基地上的单位 units，和/或补给 supply（来源补给堆与 T 数）",
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {"units": {"$ref": "#/definitions/ids"},
+                     "supply": {"type": "object", "additionalProperties": false, "required": ["source", "T"],
+                                "properties": {"source": {"$ref": "#/definitions/id"}, "T": {"$ref": "#/definitions/amount"}}}}
+    },
+    "air_ranges": {
+      "description": "14.9e 各运输机的航程倍率：double 两倍（须落本方基地并留驻）、normal、half 半程（运量加倍）",
+      "type": "object", "additionalProperties": {"enum": ["double", "normal", "half"]}
+    },
+    "task_common": {
+      "type": "object", "required": ["op"],
+      "properties": {
+        "op": {"type": "string"},
+        "when": {"enum": ["dg", "occupied"]}
+      },
+      "patternProperties": {"^_": false}
+    },
+    "tasks": {
+      "initiative": {"required": [], "properties": {}},
+      "move": {"required": ["units", "target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "path": {"type": "array", "items": {"$ref": "#/definitions/id"}, "minItems": 1},
+        "mode": {"enum": ["combat", "move", "reserve", "strat"], "description": "5.3 自愿模式。target 为所在格且无 path 时只换模式不移动"},
+        "orient": {"enum": ["combat", "move"], "description": "进入预备时的朝向（5.7a），缺省保持当前面；战略模式只能是 move"},
+        "fuel": {"$ref": "#/definitions/fuel_payer"}}},
+      "release": {"required": ["units"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}}},
+      "breakout": {"required": ["units"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "first_turn": {"type": "boolean"},
+        "points": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1},
+                   "description": "12.8e 运输点逐点突围：{运输算子: 尝试突围的点数}，缺省为全部点数（见 breakout_rules.py）"}}},
+      "supply_check": {"required": ["target"], "properties": {
+        "target": {"$ref": "#/definitions/id"}, "eat": {"$ref": "#/definitions/payer"}}},
+      "load": {"description": "13.2f 一个运输点在所在格装 amount_T（见 transport_ops.py）", "required": ["units", "amount_T"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "amount_T": {"$ref": "#/definitions/amount"}}},
+      "unload": {"description": "13.2f、13.2g 一个运输点在所在格卸 amount_T", "required": ["units", "amount_T"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "amount_T": {"$ref": "#/definitions/amount"}}},
+      "transport_split": {"description": "13.2c 同格运输点拆合为 into 所列各枚；规则可核，原生动作不能执行", "required": ["units", "into"], "properties": {
+        "units": {"$ref": "#/definitions/ids"},
+        "into": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["points", "load_T"], "additionalProperties": false,
+                 "properties": {"points": {"type": "integer", "minimum": 1, "maximum": 99}, "load_T": {"type": "integer", "minimum": 0, "maximum": 4000}}}}}},
+      "rail": {"description": "13.3 铁路运输：units（同格的战斗单位、运输点）和/或 amount_T（origin 格的散装 SP）到 target", "required": ["target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "amount_T": {"$ref": "#/definitions/amount"},
+        "origin": {"$ref": "#/definitions/id"}, "target": {"$ref": "#/definitions/id"}}},
+      "shipping": {"description": "19.0f 海运：origin、target 为港口格；units 和/或 amount_T", "required": ["target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "amount_T": {"$ref": "#/definitions/amount"},
+        "origin": {"$ref": "#/definitions/id"}, "target": {"$ref": "#/definitions/id"}}},
+      "overrun": {"required": ["units", "target", "supply"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "supply": {"$ref": "#/definitions/combat_payer"}, "fuel": {"$ref": "#/definitions/fuel_payer"},
+        "lead": {"$ref": "#/definitions/id"}}},
+      "regular": {"required": ["units", "target", "supply"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "supply": {"$ref": "#/definitions/combat_payer"}, "lead": {"$ref": "#/definitions/id"}}},
+      "barrage": {"required": ["units", "target", "supply"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "spotter": {"$ref": "#/definitions/id"}, "supply": {"$ref": "#/definitions/payer"},
+        "facility": {"enum": ["airbase", "port"]}}},
+      "naval": {"required": ["units", "target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "spotter": {"$ref": "#/definitions/id"}, "facility": {"enum": ["airbase", "port"]},
+        "ship": {"$ref": "#/definitions/id", "description": "18.3c 对舰：目标舰船或海岸炮（18.3g C），与 facility 互斥"}}},
+      "hip_shoot": {"required": ["units", "target", "spotter"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "spotter": {"$ref": "#/definitions/id"}, "facility": {"enum": ["airbase", "port"], "description": "14.7d D"}}},
+      "bombing": {"required": ["units", "target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "spotter": {"$ref": "#/definitions/id"}}},
+      "trainbusting": {"required": ["units", "target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"}}},
+      "sweep": {"required": ["units", "target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "voluntary_abort": {"type": "boolean", "description": "14.3d 自愿中止：为 true 时空战前后问任务方中止名单"}}},
+      "air_transport": {"required": ["units", "target", "cargo"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "cargo": {"$ref": "#/definitions/air_cargo"}, "ranges": {"$ref": "#/definitions/air_ranges"},
+        "stay": {"type": "boolean", "description": "14.9e A、14.9f 运输机留在目的基地转不活跃"},
+        "voluntary_abort": {"type": "boolean"}}},
+      "air_drop": {"required": ["units", "target", "cargo"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "cargo": {"$ref": "#/definitions/air_cargo"}, "ranges": {"$ref": "#/definitions/air_ranges"},
+        "stay": {"type": "boolean"}, "voluntary_abort": {"type": "boolean"}}},
+      "base_transfer": {"required": ["units", "target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"},
+        "voluntary_abort": {"type": "boolean"}}},
+      "airbase": {"required": ["units", "target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"}}},
+      "port": {"required": ["units", "target"], "properties": {
+        "units": {"$ref": "#/definitions/ids"}, "target": {"$ref": "#/definitions/id"}}}
+    },
+    "order": {
+      "description": "参数单。只给参加者、目标、来源和有权方的选择，不给坐标、战力、赔率、扣款额和骰",
+      "type": "object", "additionalProperties": false, "required": ["authority"],
+      "properties": {
+        "tasks": {"type": "array", "minItems": 1},
+        "answer": {},
+        "authority": {"type": "array", "items": {"$ref": "#/definitions/side"}, "uniqueItems": true},
+        "decisions": {"type": "object", "additionalProperties": {"type": "object"}}
+      }
+    },
+    "envelope_only": {
+      "description": "只能由执行入口填写、不属于授权批次的字段。出现在批次里即拒收",
+      "enum": ["id", "sha256", "test", "rolls", "setup_phase"]
+    }
+  }
+}

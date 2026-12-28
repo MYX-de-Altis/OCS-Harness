@@ -1,0 +1,15 @@
+{
+  "game_id": "GB2-T1",
+  "title": "GBII + Case Blue：接记忆库、方向台和 turn.py 的正式对局",
+  "game": "GB2",
+  "mode": "formal",
+  "sides": ["Axis", "Allied"],
+  "seats": {
+    "Axis": {"control": "harness", "permission": "plan_only", "stop": {"turn": 1, "sop": 17}, "plan": "plan.json"},
+    "Allied": {"control": "opponent"}
+  },
+  "bindings": {},
+  "rules": {"series": "OCS 4.3", "version": "ocs4.3+gbii+cb"},
+  "start": {"turn": 1, "first": "Axis"},
+  "components": {"memory": {"enabled": true}, "executor": {"kind": "turn.py", "native_track": true}}
+}

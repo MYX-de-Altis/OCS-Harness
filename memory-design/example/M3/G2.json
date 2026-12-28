@@ -1,0 +1,23 @@
+{
+  "id": "G2",
+  "kind": "grand",
+  "level": "M3",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "保持侧翼安全",
+  "links": [
+    "CAM"
+  ],
+  "data": {
+    "status": "active",
+    "priority": 2,
+    "success": "T3 结束前保持侧翼道路畅通",
+    "review_when": [
+      "侧翼出现敌军机动部队"
+    ]
+  }
+}

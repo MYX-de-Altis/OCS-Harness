@@ -1,0 +1,29 @@
+{
+  "id": "RULESET",
+  "kind": "rules",
+  "level": "M5",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "public",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "本局采用的规则组合",
+  "links": [],
+  "data": {
+    "series": "OCS 4.3",
+    "editions": [
+      "OCS-v4.3-rules.pdf"
+    ],
+    "game_specific": [],
+    "scenario_overrides": [],
+    "enabled_options": [],
+    "rulings": [],
+    "coverage": "partial",
+    "missing": [
+      "专规和剧本例外未核",
+      "未接全套规则表"
+    ],
+    "index": "M5/rules.csv"
+  }
+}

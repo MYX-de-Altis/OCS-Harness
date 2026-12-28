@@ -1,0 +1,13 @@
+{
+  "id": "T1B",
+  "level": "L1",
+  "rev": 1,
+  "title": "夺取桥头",
+  "parent": "P1",
+  "parent_rev": 1,
+  "issued_by": "L2:1",
+  "window": {"from": {"turn": 1, "sop": 7}, "deadline": {"turn": 1, "sop": 8}},
+  "criteria": [{"id": "taken", "text": "控制 B20.25", "condition": {"control": "B20.25", "by": "Axis"}}],
+  "bind": {"item": "bridge", "invalidate": ["L2:1"]},
+  "note": "09.08 测试夹具，虚构数据"
+}

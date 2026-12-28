@@ -1,0 +1,18 @@
+{
+  "id": "S2",
+  "level": "L3",
+  "rev": 1,
+  "title": "D2 方向：先占下游渡口，再取 C34.12",
+  "parent": "G1",
+  "issued_by": "L3:D2",
+  "authority": ["player", "L3:D2"],
+  "window": {"deadline": {"turn": 5, "sop": 33}},
+  "criteria": [
+    {"id": "m1", "text": "第 1 回合移动结束前占领渡口", "milestone": true,
+     "by": {"turn": 1, "sop": 8}, "condition": {"goal": "Q1", "is": "achieved"}},
+    {"id": "m2", "text": "第 3 回合结束前控制 C34.12", "milestone": true,
+     "by": {"turn": 3, "sop": 33}, "condition": {"control": "C34.12", "by": "Axis"}}
+  ],
+  "bind": {"plan": "L3:D2", "invalidate": ["L3:D2"]},
+  "note": "09.08 测试夹具，虚构数据"
+}

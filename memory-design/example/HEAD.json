@@ -1,0 +1,89 @@
+{
+  "format": "0.1",
+  "simulation_only": true,
+  "scope": "DEMO/main",
+  "seq": 4,
+  "profile": "resume",
+  "viewer": "Axis",
+  "focus": "A1",
+  "snapshot": "DEMO:4",
+  "ruleset": "RULESET",
+  "checkpoint_excerpt": "state/checkpoint_excerpt.json",
+  "index": "index.csv",
+  "history": "history.jsonl",
+  "carry": [
+    "ORDER"
+  ],
+  "records": [
+    {
+      "id": "RULESET",
+      "rev": 1,
+      "file": "M5/RULESET.json"
+    },
+    {
+      "id": "CAM",
+      "rev": 1,
+      "file": "M4/CAM.json"
+    },
+    {
+      "id": "ORDER",
+      "rev": 1,
+      "file": "M4/ORDER.json"
+    },
+    {
+      "id": "G1",
+      "rev": 1,
+      "file": "M3/G1.json"
+    },
+    {
+      "id": "G2",
+      "rev": 1,
+      "file": "M3/G2.json"
+    },
+    {
+      "id": "D1",
+      "rev": 1,
+      "file": "M3/D1.json"
+    },
+    {
+      "id": "D2",
+      "rev": 1,
+      "file": "M3/D2.json"
+    },
+    {
+      "id": "S1",
+      "rev": 1,
+      "file": "M3/S1.json"
+    },
+    {
+      "id": "S2",
+      "rev": 1,
+      "file": "M3/S2.json"
+    },
+    {
+      "id": "P1",
+      "rev": 1,
+      "file": "M2/P1.json"
+    },
+    {
+      "id": "T1B",
+      "rev": 1,
+      "file": "M1/T1B.json"
+    },
+    {
+      "id": "INT1",
+      "rev": 1,
+      "file": "M1/INT1.json"
+    },
+    {
+      "id": "A1",
+      "rev": 1,
+      "file": "M0/A1.json"
+    }
+  ],
+  "state_files": {
+    "paid_action": "state/paid_action_excerpt.json",
+    "holdings": "state/reservations.csv",
+    "visible": "state/visible.csv"
+  }
+}

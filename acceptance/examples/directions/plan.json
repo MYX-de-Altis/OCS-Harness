@@ -1,0 +1,42 @@
+{
+  "version": "ocs-plan/1",
+  "note": "09.08 两方向测试夹具，虚构数据。D1 有必要目标 P1（里程碑 M-bridge）和非必要目标 P2，D2 有必要目标 Q1（里程碑 M-ford）。",
+  "game": "DEMO",
+  "side": "Axis",
+  "branch": "main",
+  "turn": 1,
+  "sop_nodes": 34,
+  "baseline": "DEMO:start",
+  "global": {"title": "两方向同时推进", "success": ["D1 打开桥头", "D2 占领渡口"], "reserve": {}},
+  "floors": {},
+  "preauth": [],
+  "accounts": [],
+  "objectives": [
+    {"id": "P1", "direction": "D1", "strategy": "S1", "milestone": "M-bridge", "title": "T1 移动结束前打开桥头通路",
+     "class": "must", "priority": 10, "window": {"from": 7, "to": 8}, "deadline": {"turn": 1, "sop": 8, "point": "end"},
+     "success": ["桥头可通行"], "budget": {}, "carry": {"policy": "review", "max_turns": 1}, "status": "open"},
+    {"id": "P2", "direction": "D1", "strategy": "S1", "title": "T1 扩张阶段后续部队前出",
+     "class": "should", "priority": 5, "window": {"from": 14, "to": 16}, "deadline": {"turn": 1, "sop": 16, "point": "end"},
+     "success": ["后续部队越过桥头两格"], "budget": {}, "carry": {"policy": "carry", "max_turns": 1}, "status": "open"},
+    {"id": "Q1", "direction": "D2", "strategy": "S2", "milestone": "M-ford", "title": "T1 移动结束前占领下游渡口",
+     "class": "must", "priority": 9, "window": {"from": 7, "to": 8}, "deadline": {"turn": 1, "sop": 8, "point": "end"},
+     "success": ["渡口在手"], "budget": {}, "carry": {"policy": "review", "max_turns": 1}, "status": "open"}
+  ],
+  "tasks": [
+    {"id": "T1B", "objective": "P1", "title": "夺取桥头", "ops": ["overrun"], "window": {"from": 7, "to": 8},
+     "needs": {}, "assets": ["KG-A"], "watch": ["route"], "status": "active",
+     "success": ["控制 B20.25"], "stop_when": ["守方未决定时暂停"]},
+    {"id": "T2A", "objective": "P2", "title": "扩张阶段前出", "ops": ["exploit_move"], "window": {"from": 14, "to": 16},
+     "needs": {}, "assets": ["KG-B"], "watch": ["route"], "status": "pending",
+     "success": ["控制 B22.27"], "stop_when": ["燃油不足即停止"]},
+    {"id": "U1", "objective": "Q1", "title": "占领下游渡口", "ops": ["move"], "window": {"from": 7, "to": 8},
+     "needs": {}, "assets": ["KG-C"], "watch": ["ford"], "status": "active",
+     "success": ["控制 D10.10"], "stop_when": ["渡口被炸即停止"]}
+  ],
+  "edges": [],
+  "reservations": [],
+  "claims": [],
+  "requests": [],
+  "carried": [],
+  "log": []
+}

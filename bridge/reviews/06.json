@@ -1,0 +1,32 @@
+{
+  "kind": "tactics",
+  "token": "cf65eebd78dd1a6c796ebfa49a085df9e02789e978bfe5b49ec506bf97c2695a",
+  "ratings": {
+    "cad794b94c4f184f": {
+      "rush": {
+        "mass": 0.7,
+        "help": {
+          "al": 0.14,
+          "dl1": 0.73,
+          "dl2": 0.97,
+          "other": 0.36
+        },
+        "reason": "DG 成立，先把优势换成强制战损。"
+      },
+      "cover": {
+        "mass": 0.21,
+        "help": {
+          "done": 0.28
+        },
+        "reason": "现在的需要是迫使守军让格，护路可延后。"
+      },
+      "wait": {
+        "mass": 0.09,
+        "help": {
+          "done": 0.16
+        },
+        "reason": "失去本阶段装甲穿越机会。"
+      }
+    }
+  }
+}

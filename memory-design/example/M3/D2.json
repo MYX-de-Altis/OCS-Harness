@@ -1,0 +1,27 @@
+{
+  "id": "D2",
+  "kind": "direction",
+  "level": "M3",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "侧翼方向",
+  "links": [
+    "G2",
+    "ORDER"
+  ],
+  "data": {
+    "status": "live",
+    "axes": [
+      "南侧道路"
+    ],
+    "grand_ids": [
+      "G2"
+    ],
+    "strategy_id": "S2",
+    "predecessors": []
+  }
+}

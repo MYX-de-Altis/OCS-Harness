@@ -1,0 +1,29 @@
+{
+  "id": "D1",
+  "kind": "direction",
+  "level": "M3",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "中央方向",
+  "links": [
+    "G1",
+    "G2",
+    "ORDER"
+  ],
+  "data": {
+    "status": "live",
+    "axes": [
+      "桥头至主干道"
+    ],
+    "grand_ids": [
+      "G1",
+      "G2"
+    ],
+    "strategy_id": "S1",
+    "predecessors": []
+  }
+}

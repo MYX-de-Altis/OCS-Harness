@@ -1,0 +1,873 @@
+{
+  "catalog": "planning",
+  "note": "方向台（directions/）与计算工具（analysis_tools/）。",
+  "defaults": {
+    "version": "1.0",
+    "status": "available",
+    "dice": "none",
+    "writes": [],
+    "phases": {
+      "segments": "*",
+      "preconditions": []
+    },
+    "permissions": {
+      "roles": [
+        "player",
+        "model",
+        "scheduler",
+        "reviewer",
+        "tool"
+      ],
+      "levels": "*",
+      "min_permission": "none",
+      "approval": "none"
+    },
+    "output": {
+      "format": "json"
+    },
+    "limits": []
+  },
+  "tools": [
+    {
+      "name": "directions.l3_status",
+      "group": "directions",
+      "title": "方向台方案就绪检查",
+      "summary": "读方向台导出的方案，报告是否就绪、缺项，以及每个方向的 L3、是否过期和依据键。",
+      "side_effect": "read",
+      "source": {
+        "path": "directions/l3.cjs",
+        "doc": "directions/L3.md"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "方案取自 GBII+CB 联图快照"
+          }
+        ],
+        "runtime": [
+          "node"
+        ]
+      },
+      "permissions": {
+        "levels": [
+          "L4",
+          "ORG",
+          "L3"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plan"
+          ],
+          "properties": {
+            "plan": {
+              "type": "string",
+              "minLength": 1,
+              "description": "方向台导出的方案 JSON"
+            }
+          }
+        },
+        "example": {
+          "plan": "directions/example/plan.json"
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "ready",
+            "directions"
+          ]
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "只做结构化检查，不判断敌方意图"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "node",
+        "script": "directions/l3.cjs",
+        "stdout": "json",
+        "argv": [
+          "status",
+          "{plan}"
+        ]
+      }
+    },
+    {
+      "name": "directions.l3_request",
+      "group": "directions",
+      "title": "导出 L3 请求",
+      "summary": "为全部方向生成一份给模型的 L3 请求和答复模板，写到新文件。没有激活的 L4 或缺敌情快照时拒绝。",
+      "side_effect": "read",
+      "source": {
+        "path": "directions/l3.cjs",
+        "doc": "directions/L3.md"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "方案取自 GBII+CB 联图快照"
+          }
+        ],
+        "runtime": [
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "output",
+          "target": "param:request",
+          "mode": "create_new"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "player",
+          "scheduler",
+          "tool"
+        ],
+        "levels": [
+          "L3"
+        ]
+      },
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "l4",
+            "text": "方案里有激活的 L4，方向没有缺项",
+            "checked_by": "tool"
+          }
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plan",
+            "request"
+          ],
+          "properties": {
+            "plan": {
+              "type": "string",
+              "minLength": 1
+            },
+            "request": {
+              "type": "string",
+              "minLength": 1,
+              "description": "输出文件，不覆盖"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "请求里只有位置和规模估算，没有敌方意图判断",
+        "RE 按番号估算，不含印刷战力和 AR"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "node",
+        "script": "directions/l3.cjs",
+        "stdout": "text",
+        "argv": [
+          "request",
+          "{plan}",
+          "{request}"
+        ]
+      }
+    },
+    {
+      "name": "directions.l3_submit",
+      "group": "directions",
+      "title": "校验并写入 L3 答复",
+      "summary": "校验模型的 L3 答复（令牌、角色、配比、serves 等），通过则生成带 L3 的新方案文件并报告配比差额。原方案不改。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "directions/l3.cjs",
+        "doc": "directions/L3.md"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "方案取自 GBII+CB 联图快照"
+          }
+        ],
+        "runtime": [
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "plan",
+          "target": "param:new_plan",
+          "mode": "create_new"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "player",
+          "scheduler"
+        ],
+        "levels": [
+          "L3"
+        ],
+        "min_permission": "plan_only"
+      },
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "token",
+            "text": "答复对应方案当前这一轮的请求令牌",
+            "checked_by": "tool"
+          }
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plan",
+            "reply",
+            "new_plan"
+          ],
+          "properties": {
+            "plan": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reply": {
+              "type": "string",
+              "minLength": 1
+            },
+            "new_plan": {
+              "type": "string",
+              "minLength": 1,
+              "description": "新方案文件，不覆盖"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "verification": {
+        "method": "validator",
+        "detail": "plan.js 的 assign 校验；调度器经 loop.l3 调用并记账"
+      },
+      "limits": [
+        "调配建议不会自动执行",
+        "serves 不能超出方向已关联的 L4"
+      ],
+      "policy": {
+        "concurrency": {
+          "mode": "serial",
+          "key": [
+            "new_plan"
+          ]
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "node",
+        "script": "directions/l3.cjs",
+        "stdout": "text",
+        "argv": [
+          "submit",
+          "{plan}",
+          "{reply}",
+          "{new_plan}"
+        ]
+      }
+    },
+    {
+      "name": "directions.l3_demo",
+      "group": "directions",
+      "title": "写出内置样例方案",
+      "summary": "把方向台自带的样例方案（尚无 L3）写到新文件，用于演示和测试。",
+      "side_effect": "read",
+      "source": {
+        "path": "directions/l3.cjs",
+        "doc": "directions/L3.md"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "样例取自 GBII+CB"
+          }
+        ],
+        "runtime": [
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "output",
+          "target": "param:plan",
+          "mode": "create_new"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "player",
+          "reviewer",
+          "tool"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plan"
+          ],
+          "properties": {
+            "plan": {
+              "type": "string",
+              "minLength": 1,
+              "description": "输出文件，不覆盖"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "样例不是任何正式对局的方案"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "node",
+        "script": "directions/l3.cjs",
+        "stdout": "text",
+        "argv": [
+          "demo",
+          "{plan}"
+        ]
+      }
+    },
+    {
+      "name": "directions.snapshot",
+      "group": "directions",
+      "title": "为方向台读盘面快照",
+      "summary": "读一份可见的存档，按阵营列出地面、航空、运输、补给算子和机场、铁路头、工事标志，写成方向台用的快照文件。输入存档不改。",
+      "side_effect": "read",
+      "source": {
+        "path": "directions/snapshot.py",
+        "doc": "directions/L3.md"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "数据包要求 GB West + GB East edge + CB 四图联图布局"
+          },
+          {
+            "module": "*",
+            "status": "declared",
+            "note": "阵营、主图、算子归属和类别取自数据包；数据包没有格网校准时不给格号"
+          }
+        ],
+        "runtime": [
+          "python",
+          "ocs_vassal_turn"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "output",
+          "target": "param:out",
+          "mode": "create_new"
+        },
+        {
+          "scope": "cache",
+          "target": "directions/maps 的地图预览",
+          "mode": "replace",
+          "note": "只在 maps 为真时，另需 node 和 sharp"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "player",
+          "scheduler",
+          "tool"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vsav",
+            "out",
+            "side"
+          ],
+          "properties": {
+            "vsav": {
+              "type": "string",
+              "minLength": 1
+            },
+            "out": {
+              "type": "string",
+              "minLength": 1,
+              "description": ".js 或 .json，不覆盖"
+            },
+            "side": {
+              "type": "string",
+              "minLength": 1,
+              "description": "本方阵营，须是数据包里列出的阵营之一"
+            },
+            "pack": {
+              "type": "string",
+              "minLength": 1,
+              "description": "数据包目录或 id；省略时按存档里的模组名和版本匹配。启动阶段确定的目录见交接包的 pack"
+            },
+            "maps": {
+              "type": "boolean"
+            },
+            "module": {
+              "type": "string",
+              "minLength": 1,
+              "description": "模组文件，maps 为真时必填"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "verification": {
+        "method": "none",
+        "detail": "没有自动化比对；快照带存档指纹供事后核对"
+      },
+      "limits": [
+        "只读无隐藏信息的存档",
+        "标志的归属不在存档里，由规划者判断",
+        "存档读不出的支点、侧翼、渡口须玩家在方向台标注"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "directions/snapshot.py",
+        "stdout": "text",
+        "argv": [
+          "{vsav}",
+          "{out}",
+          {
+            "opt": "--side",
+            "param": "side"
+          },
+          {
+            "opt": "--pack",
+            "param": "pack"
+          },
+          {
+            "opt": "--maps",
+            "param": "maps"
+          },
+          {
+            "opt": "--module",
+            "param": "module"
+          }
+        ]
+      }
+    },
+    {
+      "name": "analysis.calculate",
+      "group": "analysis",
+      "title": "CRT 与射击表计算",
+      "summary": "原计算器口径：给定战力、AR、地形等固定输入，算赔率、列和战果分布。本进程调用，不读存档，不消耗骰。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/combat.py",
+        "doc": "analysis_tools/README.md"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表"
+          }
+        ],
+        "runtime": [
+          "python"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "table": {
+                      "enum": [
+                        "crt",
+                        "barrage",
+                        "air_barrage"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "table": {
+                        "enum": [
+                          "crt",
+                          "barrage",
+                          "air_barrage"
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "table": "crt",
+            "mode": "overrun",
+            "att": 10,
+            "def": 24,
+            "ar_a": 4,
+            "ar_d": 2,
+            "terrain": "close",
+            "hedgehog": 1
+          }
+        }
+      },
+      "verification": {
+        "method": "golden",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "战力倍数、参与资格、移列由调用方核实后给出",
+        "模组专规和特例须另行核定",
+        "结果不能提交为正式骰"
+      ],
+      "invoke": {
+        "kind": "python",
+        "sys_path": ".",
+        "module": "analysis_tools",
+        "function": "calculate",
+        "pass": "input"
+      }
+    },
+    {
+      "name": "analysis.evaluate",
+      "group": "analysis",
+      "title": "事件战果概率",
+      "summary": "对一件已确定参加者、支付方式和条件的事件（regular、overrun、hip_shoot、bombing、barrage、flak、air_combat、trainbusting、port、airbase、dice_tree），穷举各骰面得到战果分布。带 pending 时返回 WAIT，不为未决事项猜权重。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/probability.py",
+        "doc": "analysis_tools/README.md"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表"
+          }
+        ],
+        "runtime": [
+          "python"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "event"
+                  ],
+                  "properties": {
+                    "event": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "event"
+                    ],
+                    "properties": {
+                      "event": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "event": "hip_shoot",
+            "aircraft": [
+              12
+            ],
+            "damaged": [
+              6
+            ],
+            "shift": 0,
+            "joint": true
+          }
+        }
+      },
+      "verification": {
+        "method": "golden",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "不从存档推断国籍、射程、观察资格、敌方意愿或部队属性",
+        "概率是战果分布，不是任务成功率",
+        "评估止于分损、选项、退却和推进之前",
+        "模组专规和特例须另行核定"
+      ],
+      "invoke": {
+        "kind": "python",
+        "sys_path": ".",
+        "module": "analysis_tools",
+        "function": "evaluate",
+        "pass": "input"
+      }
+    },
+    {
+      "name": "analysis.task_estimate",
+      "group": "analysis",
+      "title": "L1 任务成功率与成本",
+      "summary": "把一项任务的各步事件（每步一份 analysis.evaluate 输入、调用方给定的成功判据、费用和成败去向）连成一条链，精确算出整条链的成功概率、期望成本、最坏成本和各路径。任何一步带 pending 时整项返回 WAIT，不替未决方猜权重。",
+      "side_effect": "compute",
+      "dice": "enumerate",
+      "source": {
+        "path": "analysis_tools/task_estimate.py",
+        "doc": "analysis_tools/README.md"
+      },
+      "compat": {
+        "rules": [
+          "OCS 4.3"
+        ],
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "只依赖系列规则图表，事件参数由调用方给出"
+          }
+        ],
+        "runtime": [
+          "python"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "type": "object",
+              "required": [
+                "steps"
+              ],
+              "properties": {
+                "task": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "query",
+                      "success"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "query": {
+                        "type": "object",
+                        "required": [
+                          "event"
+                        ],
+                        "properties": {
+                          "event": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "success": {
+                        "type": "object"
+                      },
+                      "cost": {
+                        "type": "object"
+                      },
+                      "on_success": {
+                        "type": "string"
+                      },
+                      "on_fail": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "example": {
+          "input": {
+            "task": "T1",
+            "steps": [
+              {
+                "id": "strike",
+                "query": {
+                  "event": "hip_shoot",
+                  "aircraft": [
+                    12
+                  ],
+                  "damaged": [
+                    6
+                  ],
+                  "shift": 0,
+                  "joint": true
+                },
+                "success": {
+                  "metric": "p_dg"
+                },
+                "cost": {
+                  "air": 1
+                }
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "ANALYSIS",
+                "WAIT"
+              ]
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "成功判据是调用方的断言，事件战果不等于任务达成",
+        "各步的骰视为相互独立；前一步结果改变后一步参数时须拆成不同步骤",
+        "分损、退却、推进和通路合法性另行核对",
+        "命令行入口另可一次估算多项任务（输入为数组），经调用入口一次只估算一项"
+      ],
+      "invoke": {
+        "kind": "python",
+        "sys_path": ".",
+        "module": "analysis_tools.task_estimate",
+        "function": "estimate",
+        "pass": "input"
+      }
+    }
+  ]
+}

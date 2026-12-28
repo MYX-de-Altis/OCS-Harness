@@ -1,0 +1,38 @@
+{
+ "id": "ocs",
+ "title": "Operational Combat Series",
+ "note": "规则系列的通用资料：启动阶段据此决定每类算子要读哪些数值、地形有哪些种类、资料到哪里找。换规则系列时另写一份，逻辑不变。",
+ "rules": {"series": "OCS 4.3"},
+ "counter": {
+  "kinds": ["unit", "hq", "air", "ship", "supply", "transport", "marker", "other"],
+  "fields": {
+   "unit": ["side", "unit_type", "size", "combat", "action_rating", "movement", "move_type", "steps"],
+   "hq": ["side", "size", "combat", "action_rating", "movement", "move_type", "throw_range"],
+   "air": ["side", "air_type", "air_to_air", "barrage", "range"],
+   "ship": ["side", "barrage", "range"],
+   "supply": ["side"],
+   "transport": ["side", "capacity", "movement", "move_type"],
+   "marker": [],
+   "other": []
+  },
+  "notes": {
+   "combat": "印在算子上的战力。括号表示只能防御，照原样写，如 \"(3)\"",
+   "movement": "移动力。两面不同时分别写 combat_mode 和 move_mode",
+   "steps": "满编步数。多步单位按专规填写",
+   "values": "正反面数值不同时，values 里用 front 和 back 两个对象分别填"
+  }
+ },
+ "terrain": {
+  "hex": ["open", "low_hills", "hills", "rough", "very_rough", "mountain", "high_mountain", "woods", "forest", "jungle", "swamp", "marsh", "polder", "desert", "sand", "salt_marsh", "village", "minor_city", "major_city", "city", "fortified", "sea", "lake", "all_water", "impassable", "off_map"],
+  "hexside": ["minor_river", "major_river", "lake_side", "sea_side", "escarpment", "wadi", "ridge", "ford", "bridge", "ferry", "border", "impassable"],
+  "feature": ["primary_road", "secondary_road", "track", "railroad", "multi_track_rail", "airbase", "port", "hedgehog", "entry_hex", "victory_hex", "supply_source"],
+  "note": "专规新增的地形先在报回的 terrain_extra 里给名称和出处，之后才可使用"
+ },
+ "batch": {"counters": 40, "tiles": 6},
+ "tile": {"size": 1200, "overlap": 100},
+ "sources": [
+  {"for": ["模组"], "name": "VASSAL 官网模组库", "url": "https://vassalengine.org/library/", "how": "按游戏名搜索，进入该游戏页面，下载最新的 .vmod"},
+  {"for": ["专规", "剧本书"], "name": "The Gamers Archive（OCS 各游戏的规则与勘误）", "url": "https://www.gamersarchive.net/theGamers/archive/ocs.htm", "how": "按游戏名找 Rules、Scenarios、Errata 的 PDF"},
+  {"for": ["专规", "剧本书"], "name": "Multi-Man Publishing 支持页面", "url": "https://mmpgamers.com/support/ocs", "how": "各游戏的活页规则和剧本书"}
+ ]
+}

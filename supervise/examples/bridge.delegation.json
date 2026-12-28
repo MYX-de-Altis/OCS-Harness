@@ -1,0 +1,43 @@
+{
+  "schema": "ocs-delegation/1",
+  "id": "D-bridge-1",
+  "item": "bridge",
+  "lineage": "bridge",
+  "level": "L1",
+  "issuer": "L2:1",
+  "direction": "D1",
+  "objective": {
+    "text": "移动结束前开放过桥通路",
+    "criteria": [{"fact": "route", "op": "eq", "value": "open"}]
+  },
+  "window": {"from": {"turn": 1, "sop": 7}, "to": {"turn": 1, "sop": 8}},
+  "assets": [
+    {"id": "air-1", "kind": "air", "role": "空袭桥头守军"},
+    {"id": "kg-1", "kind": "unit", "role": "地面替代"}
+  ],
+  "limits": [
+    {"id": "air_sorties", "unit": "架次", "max": 1},
+    {"id": "SP", "unit": "T", "max": 1, "owner": "L2:1"}
+  ],
+  "protect": [
+    {"id": "reserve-2T", "text": "另有 2T 禁止动用", "keep": {"fact": "sp_reserve", "op": "ge", "value": 2}, "owner": "L2:1"},
+    {"id": "no-h2", "text": "不得动用 H2", "forbid": {"units": ["H2"]}, "owner": "player"}
+  ],
+  "scope": {"actions": ["air_strike", "attack", "move"], "max_batches": 3},
+  "stops": {"use": ["*"]},
+  "progress": [
+    {"id": "route_open", "kind": "reach", "source": {"fact": "route"}, "target": "open"},
+    {"id": "blockers", "kind": "down", "source": {"fact": "blockers"}, "target": 0, "min_step": 1,
+     "expect": [{"after": 1, "value": 0, "severity": "replan", "covered_by": "ground"}]}
+  ],
+  "stall": {"max_idle": 2, "max_repeat": 1},
+  "premises": [
+    {"id": "bridge-intact", "text": "桥没有被炸毁", "check": {"fact": "bridge", "op": "eq", "value": "intact"}, "owner": "L2:1"}
+  ],
+  "plans": {"L2:1": 1},
+  "contingencies": [
+    {"id": "ground", "text": "空袭没有清除守军时改用地面强攻",
+     "requires": [{"fact": "ground_path", "op": "eq", "value": "clear"}],
+     "batch": [{"action": "attack", "units": ["kg-1"], "to": "B20.25", "cost": {"SP": 1}}]}
+  ]
+}

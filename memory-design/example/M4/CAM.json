@@ -1,0 +1,27 @@
+{
+  "id": "CAM",
+  "kind": "campaign",
+  "level": "M4",
+  "rev": 1,
+  "scope": "DEMO/main",
+  "visibility": "Axis",
+  "since": 1,
+  "until": null,
+  "source": "demo:fictional",
+  "title": "演示剧本，非正式对局",
+  "links": [
+    "RULESET"
+  ],
+  "data": {
+    "side": "Axis",
+    "module": "GBII+CB 6.22.0",
+    "layout": "gbcb-6.22-linked",
+    "victory": "仅演示记忆检索，不模拟正式计分",
+    "turn_limit": 3,
+    "side_permissions": {
+      "Axis": "plan_only",
+      "Allied": "human"
+    },
+    "rule_set": "RULESET"
+  }
+}

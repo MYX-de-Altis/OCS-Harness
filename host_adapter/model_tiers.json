@@ -1,0 +1,9 @@
+{
+  "schema": "ocs.model_tier_rules/1",
+  "rules": [
+    {"pattern": "(?<![a-z])(haiku|mini|nano|micro|tiny|small|lite|light|flash|instant)(?![a-z])", "tier": "low", "why": "型号名带小型、快速版的字样"},
+    {"pattern": "(?<![a-z0-9.])([0-9](\\.[0-9]+)?|1[0-4])b(?![a-z0-9])", "tier": "low", "why": "型号名写明参数量不到 15B"},
+    {"pattern": "(?<![a-z])(opus|fable|ultra|max|pro|large)(?![a-z])", "tier": "high", "why": "型号名带旗舰、大型版的字样"},
+    {"pattern": "(?<![a-z])(sonnet|medium|plus)(?![a-z])", "tier": "mid", "why": "型号名带中型版的字样"}
+  ]
+}

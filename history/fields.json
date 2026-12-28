@@ -1,0 +1,18 @@
+{
+  "说明": "历史索引的可替换配置。键名随执行器和模组不同时改这里，不改代码。",
+  "unit_keys": ["ids", "id", "unit", "units", "asset", "assets", "asset_id", "base", "source", "destination",
+                "target", "hex", "loc", "path", "account"],
+  "unit_containers": ["batch", "proposal", "candidate", "decision", "pending", "actions"],
+  "signal_prefixes": ["plan:", "ruling:", "answer:", "esc:", "defect:"],
+  "resource_actions": {
+    "spend": {"sign": -1, "account": "source"},
+    "receive": {"sign": 1, "account": "destination"},
+    "transfer": {"sign": -1, "account": "source", "to": "destination"},
+    "refit": {"sign": -1, "account": "source", "amount": 1}
+  },
+  "amount_key": "amount_T",
+  "batch_files": {"request": "request.json", "checkpoint": "checkpoint.json", "vsav": "turn.vsav",
+                  "vlog": "turn.vlog"},
+  "journal_suffix": ".journal",
+  "journal_lock": "active"
+}

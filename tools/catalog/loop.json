@@ -1,0 +1,2675 @@
+{
+  "catalog": "loop",
+  "note": "主循环调度器、决策账和自动运行层 loop/cli.py。模型不直接调用这些命令，由宿主（会话运行层）代办。",
+  "defaults": {
+    "version": "1.0",
+    "group": "loop",
+    "status": "available",
+    "source": {
+      "path": "loop/cli.py",
+      "doc": "loop/README.md"
+    },
+    "dice": "none",
+    "writes": [],
+    "compat": {
+      "rules": [
+        "OCS 4.3"
+      ],
+      "modules": [
+        {
+          "module": "*",
+          "status": "verified",
+          "note": "时钟按可替换的时序表推进，不读模组"
+        }
+      ],
+      "runtime": [
+        "python"
+      ]
+    },
+    "phases": {
+      "segments": "*",
+      "preconditions": []
+    },
+    "permissions": {
+      "roles": [
+        "scheduler",
+        "player"
+      ],
+      "levels": "*",
+      "min_permission": "plan_only",
+      "approval": "none"
+    },
+    "output": {
+      "format": "json"
+    },
+    "verification": {
+      "method": "unit_test",
+      "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+    },
+    "limits": [],
+    "policy": {
+      "concurrency": {
+        "mode": "serial",
+        "key": [
+          "db"
+        ]
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "loop.init",
+      "title": "建立对局",
+      "summary": "用 game.json 建立一方的调度器对局库和决策账。文件已存在时拒绝。",
+      "side_effect": "plan_write",
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "create_new"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "config"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "config": {
+              "description": "game.json 路径或对象",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "game",
+                    "side",
+                    "sides"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "example": {
+          "db": "tmp/run.sqlite",
+          "config": {
+            "game": "G",
+            "side": "Axis",
+            "sides": [
+              "Axis",
+              "Allied"
+            ]
+          }
+        }
+      },
+      "limits": [
+        "一个文件只管一方"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "init",
+          "{db}",
+          {
+            "param": "config",
+            "json_file": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.next",
+      "title": "取下一条指令",
+      "summary": "返回调度器的下一条指令。结果报回之前重复调用返回同一条。不调用模型、不读写存档、不掷骰。",
+      "side_effect": "plan_write",
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "example": {
+          "db": "tmp/run.sqlite"
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind"
+          ]
+        }
+      },
+      "policy": {
+        "idempotent": true
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "next",
+          "{db}"
+        ]
+      }
+    },
+    {
+      "name": "loop.report",
+      "title": "报回指令结果",
+      "summary": "把当前指令的结果报回调度器。id 必须等于当前指令；出现该类指令不接受的字段会整条拒收。",
+      "side_effect": "plan_write",
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "player",
+          "executor"
+        ]
+      },
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "open",
+            "text": "result.id 等于当前未报回的指令 id",
+            "checked_by": "tool"
+          }
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "result"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "result": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "limits": [
+        "命令行无法鉴别报回方身份；配置 auth 后发给玩家的指令只接受带口令的答复",
+        "SURVEY、CLOSE、VALIDATE 的结果按报回内容采用，没有独立核算"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "report",
+          "{db}",
+          {
+            "param": "result",
+            "json_file": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.status",
+      "title": "对局状态",
+      "summary": "读调度器当前时点、盘面指纹、待决、冻结、各计划和事项的状态。",
+      "side_effect": "read",
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "player",
+          "model",
+          "reviewer",
+          "tool"
+        ],
+        "min_permission": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runtime": {
+              "type": "boolean",
+              "description": "附带自动运行层的状态"
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "note": "带 runtime 时是 {scheduler, runtime}，否则是调度器状态本身"
+      },
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "status",
+          "{db}",
+          {
+            "opt": "--runtime",
+            "param": "runtime"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.cache",
+      "title": "语义缓存统计",
+      "summary": "读语义缓存的候选数和各类宿主复核次数。计数不代表实际节省的 token。",
+      "side_effect": "read",
+      "source": {
+        "path": "loop/reuse.py",
+        "doc": "loop/README.md"
+      },
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "player",
+          "reviewer",
+          "tool"
+        ],
+        "min_permission": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "cache",
+          "{db}"
+        ]
+      }
+    },
+    {
+      "name": "loop.journal",
+      "title": "调度日志",
+      "summary": "读最近若干条指令、报回和同步记录。",
+      "side_effect": "read",
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "player",
+          "reviewer",
+          "tool"
+        ],
+        "min_permission": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "last": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "journal",
+          "{db}",
+          {
+            "opt": "--last",
+            "param": "last"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.ledger",
+      "title": "读决策账",
+      "summary": "列出全部问题的摘要，或按问题键读一个问题的每次尝试。",
+      "side_effect": "read",
+      "source": {
+        "path": "loop/ledger.py",
+        "doc": "loop/README.md"
+      },
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "player",
+          "model",
+          "reviewer",
+          "tool"
+        ],
+        "min_permission": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "key": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "ledger",
+          "{db}",
+          {
+            "opt": "--key",
+            "param": "key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.ask",
+      "title": "问决策账能否再调一次模型",
+      "summary": "对一个问题判定有没有新依据、预算是否用完，或是否有可复用的结论。只判定，不记账。",
+      "side_effect": "read",
+      "source": {
+        "path": "loop/ledger.py",
+        "doc": "loop/README.md"
+      },
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "reviewer",
+          "tool"
+        ],
+        "min_permission": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "question"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "question": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "ident"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "allow"
+          ]
+        }
+      },
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "ask",
+          "{db}",
+          {
+            "param": "question",
+            "json_file": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.record",
+      "title": "记一次尝试",
+      "summary": "向决策账如实记下一次尝试及其结果。不合检查的调用也会记录。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/ledger.py",
+        "doc": "loop/README.md"
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "append"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "scheduler"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "attempt"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attempt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "ident",
+                    "outcome"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "limits": [
+        "正常流程由调度器自己记账，直接调用只用于补录"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "record",
+          "{db}",
+          {
+            "param": "attempt",
+            "json_file": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.inherit",
+      "title": "沿革继承",
+      "summary": "任务改号或方向重组后，让新沿革继承旧问题的全部记录。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/ledger.py",
+        "doc": "loop/README.md"
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "scheduler"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "game",
+            "side",
+            "branch",
+            "old",
+            "new"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "game": {
+              "type": "string"
+            },
+            "side": {
+              "type": "string"
+            },
+            "branch": {
+              "type": "string"
+            },
+            "old": {
+              "type": "string"
+            },
+            "new": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "inherit",
+          "{db}",
+          "{game}",
+          "{side}",
+          "{branch}",
+          "{old}",
+          "{new}"
+        ]
+      }
+    },
+    {
+      "name": "loop.receipt",
+      "title": "批次转回执",
+      "summary": "把 turn.py 已发布的批次目录读成调度器回执：核对回放结论、步数和事件，给出起点、终点和批次指纹。只读。",
+      "side_effect": "read",
+      "compat": {
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "只认 turn.py 的批次格式"
+          }
+        ]
+      },
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "executor",
+          "reviewer",
+          "tool"
+        ],
+        "min_permission": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "batch"
+          ],
+          "properties": {
+            "batch": {
+              "type": "string",
+              "minLength": 1,
+              "description": "批次目录"
+            }
+          }
+        },
+        "example": {
+          "batch": "game/batch-01"
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "status",
+            "start",
+            "snapshot",
+            "events",
+            "batch_sha",
+            "source"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "confirmed",
+                "unclear"
+              ]
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "fingerprint",
+        "detail": "只读批次目录里的 checkpoint 和 request，不采信报回字段"
+      },
+      "limits": [
+        "其他执行器须按同一回执格式自行给出"
+      ],
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "scheduler": {
+        "slot": "receipt",
+        "args": {
+          "batch": "$.receipt.source"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "receipt",
+          "{batch}"
+        ]
+      }
+    },
+    {
+      "name": "loop.link",
+      "title": "接记忆库和方向台建立对局",
+      "summary": "用记忆库的对局、阵营、阶段、先手、盘面指纹和待决建立对局，并把方向台的 L4 和方向写进记忆库。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/wire.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "依赖记忆库和方向台"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "create_new"
+        },
+        {
+          "scope": "memory",
+          "target": "param:memory",
+          "mode": "update",
+          "note": "写入 grand、direction 记录"
+        },
+        {
+          "scope": "scratch",
+          "target": "param:work",
+          "mode": "update",
+          "note": "备料目录，默认与对局文件同名的 .work"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "config": {
+              "type": "string"
+            },
+            "memory": {
+              "type": "string"
+            },
+            "plan": {
+              "type": "string"
+            },
+            "turn": {
+              "type": "integer"
+            },
+            "work": {
+              "type": "string"
+            },
+            "trial": {
+              "type": "boolean"
+            },
+            "no_native": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "source",
+            "text": "至少给 memory 或 plan 之一",
+            "checked_by": "tool"
+          }
+        ]
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "trial 只出方案",
+        "方向台上已删除而记忆库里仍有效的方向只列出，不自动撤销"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "link",
+          "{db}",
+          {
+            "opt": "--config",
+            "param": "config"
+          },
+          {
+            "opt": "--memory",
+            "param": "memory"
+          },
+          {
+            "opt": "--plan",
+            "param": "plan"
+          },
+          {
+            "opt": "--turn",
+            "param": "turn"
+          },
+          {
+            "opt": "--work",
+            "param": "work"
+          },
+          {
+            "opt": "--trial",
+            "param": "trial"
+          },
+          {
+            "opt": "--no-native",
+            "param": "no_native"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.step",
+      "title": "同步并取下一条外部指令",
+      "summary": "代替 next：起点校验和方向台、记忆库的状态同步由它完成，返回下一条需要外部动手的指令；MODEL 指令附带备料目录。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/wire.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "依赖记忆库和方向台"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update"
+        },
+        {
+          "scope": "memory",
+          "target": "对局 links.memory 指向的记忆库",
+          "mode": "update"
+        },
+        {
+          "scope": "scratch",
+          "target": "对局 links.work 备料目录",
+          "mode": "update"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "instruction"
+          ]
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "尚无 L3 的草案方向，备料改用全局视角的输入"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "step",
+          "{db}"
+        ]
+      }
+    },
+    {
+      "name": "loop.l3",
+      "title": "提交模型的 L3 答复",
+      "summary": "把模型的 L3 答复交方向台校验。通过则生成带 L3 的新方案并写进记忆库；不通过则把校验错误作为反例记入决策账。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/wire.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "依赖记忆库和方向台"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update"
+        },
+        {
+          "scope": "plan",
+          "target": "备料目录下的 plan-l3-N.json",
+          "mode": "create_new"
+        },
+        {
+          "scope": "memory",
+          "target": "对局 links.memory 指向的记忆库",
+          "mode": "update"
+        }
+      ],
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "open",
+            "text": "当前指令是 L3 的 MODEL 指令",
+            "checked_by": "tool"
+          }
+        ]
+      },
+      "permissions": {
+        "roles": [
+          "scheduler"
+        ],
+        "levels": [
+          "L3"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "reply"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reply": {
+              "type": "string",
+              "minLength": 1,
+              "description": "L3 答复文件"
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "validator",
+        "detail": "方向台 directions/l3.cjs 校验答复"
+      },
+      "limits": [
+        "同一份答复在依据未变时不会第二次送方向台"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "l3",
+          "{db}",
+          "{reply}"
+        ]
+      }
+    },
+    {
+      "name": "loop.board",
+      "title": "接入玩家改过的方向台方案",
+      "summary": "玩家在方向台改过方案后接入新文件。依据变了的方向会重新划定，其余保持。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/wire.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "依赖记忆库和方向台"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update"
+        },
+        {
+          "scope": "memory",
+          "target": "对局 links.memory 指向的记忆库",
+          "mode": "update"
+        }
+      ],
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "idle",
+            "text": "没有正在办理的 MODEL、EXECUTE、RECOVER、ADVANCE、TOOL、SETTLE 指令",
+            "checked_by": "tool"
+          }
+        ]
+      },
+      "permissions": {
+        "roles": [
+          "player",
+          "scheduler"
+        ],
+        "levels": [
+          "L4",
+          "ORG"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "plan"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "plan": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "board",
+          "{db}",
+          "{plan}"
+        ]
+      }
+    },
+    {
+      "name": "loop.executed",
+      "title": "报回 turn.py 批次并同步记忆",
+      "summary": "执行器是 turn.py 时使用：调度器从批次目录读回执并逐项核对，入账后把批次同步进记忆库。本身不执行任何动作。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/wire.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "gbii-cb-6.22.0",
+            "status": "verified",
+            "note": "依赖记忆库和 turn.py 批次"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update"
+        },
+        {
+          "scope": "memory",
+          "target": "对局 links.memory 指向的记忆库",
+          "mode": "update"
+        }
+      ],
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "open",
+            "text": "当前指令是 EXECUTE、RECOVER 或 ADVANCE",
+            "checked_by": "tool"
+          },
+          {
+            "id": "published",
+            "text": "batch 是 turn.py 已发布并通过回放的批次目录",
+            "checked_by": "tool"
+          }
+        ]
+      },
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "executor"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "batch"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "batch": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "fingerprint",
+        "detail": "起点、终点、批次指纹、事件号和阶段逐项核对，任何一项不符冻结并转 RECOVER"
+      },
+      "limits": [
+        "推进阶段由 ADVANCE 单独完成，不要和行动混在一个批次里"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "executed",
+          "{db}",
+          "{batch}"
+        ]
+      }
+    },
+    {
+      "name": "loop.start",
+      "title": "建立对局并配置自动运行层",
+      "summary": "自动运行层的建局：用对局配置（其中 runtime 字段登记处理器、模式和限额）建立对局，可同时接记忆库和方向台。模式建局时确定，之后不能改。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/runtime.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "接记忆库或方向台时只支持 GBII+CB"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "create_new",
+          "note": "及旁边的 .runtime.json"
+        },
+        {
+          "scope": "memory",
+          "target": "param:memory",
+          "mode": "update"
+        },
+        {
+          "scope": "scratch",
+          "target": "param:work",
+          "mode": "update"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "config": {
+              "type": "string"
+            },
+            "memory": {
+              "type": "string"
+            },
+            "plan": {
+              "type": "string"
+            },
+            "turn": {
+              "type": "integer"
+            },
+            "work": {
+              "type": "string"
+            },
+            "trial": {
+              "type": "boolean",
+              "description": "模拟运行：不调用会改动盘面的处理器"
+            },
+            "no_native": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "真实的合法事项枚举器、阶段末检查器、胜负检查器和执行器不在本层，需由宿主提供"
+      ],
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "start",
+          "{db}",
+          {
+            "opt": "--config",
+            "param": "config"
+          },
+          {
+            "opt": "--memory",
+            "param": "memory"
+          },
+          {
+            "opt": "--plan",
+            "param": "plan"
+          },
+          {
+            "opt": "--turn",
+            "param": "turn"
+          },
+          {
+            "opt": "--work",
+            "param": "work"
+          },
+          {
+            "opt": "--trial",
+            "param": "trial"
+          },
+          {
+            "opt": "--no-native",
+            "param": "no_native"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.run",
+      "title": "自动运行到下一个决策点",
+      "summary": "循环“取指令 → 路由到处理器 → 报回”，直到要交给模型、玩家或对手，或限额用完、停滞、暂停、出错。本层不调用模型、不掷骰、不写存档；停下时指令保持未办。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/runtime.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "接记忆库或方向台时只支持 GBII+CB"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update",
+          "note": "及旁边的 .runtime.json、.runtime.lock"
+        },
+        {
+          "scope": "scratch",
+          "target": "对局 links.work 备料目录",
+          "mode": "update",
+          "note": "packet.json、archive"
+        },
+        {
+          "scope": "memory",
+          "target": "对局 links.memory 指向的记忆库",
+          "mode": "update"
+        }
+      ],
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "handlers",
+            "text": "正式模式下登记了 effect 为 write 的执行器处理器时，本命令会经它提交已授权的批次；该处理器应另按 execute 级别登记和把关",
+            "checked_by": "player"
+          }
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "tools": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "output": {
+        "format": "json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "state"
+          ]
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "处理器的输出只保留该类指令白名单里的字段，自称已核验的字段被剥掉",
+        "副作用级别只反映本层自己的写入；处理器是对局配置里的外部命令，不在本目录的把关之内",
+        "中断后没有结果的执行报 unclear 转 RECOVER，不重做"
+      ],
+      "policy": {
+        "timeout_s": 1200
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "run",
+          "{db}",
+          {
+            "opt": "--steps",
+            "param": "steps"
+          },
+          {
+            "opt": "--seconds",
+            "param": "seconds"
+          },
+          {
+            "opt": "--tools",
+            "param": "tools"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.submit",
+      "title": "提交答复并接着运行",
+      "summary": "把模型、玩家或对手对当前指令的答复交给自动运行层；答复字段不在该类指令白名单内时返回 rejected，指令不变。默认提交后接着运行。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/runtime.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "接记忆库或方向台时只支持 GBII+CB"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update"
+        },
+        {
+          "scope": "scratch",
+          "target": "对局 links.work 备料目录",
+          "mode": "update"
+        },
+        {
+          "scope": "memory",
+          "target": "对局 links.memory 指向的记忆库",
+          "mode": "update"
+        }
+      ],
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "handlers",
+            "text": "不带 no_run 时与 loop.run 相同：正式模式下可能经执行器处理器提交已授权的批次",
+            "checked_by": "player"
+          }
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "reply"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reply": {
+              "type": "string",
+              "minLength": 1,
+              "description": "答复文件"
+            },
+            "l3": {
+              "type": "boolean",
+              "description": "reply 是方向台的 L3 答复文件"
+            },
+            "no_run": {
+              "type": "boolean"
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "tools": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "命令行无法鉴别答复来自谁",
+        "continue 只接受玩家提交"
+      ],
+      "policy": {
+        "timeout_s": 1200
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "submit",
+          "{db}",
+          "{reply}",
+          {
+            "opt": "--l3",
+            "param": "l3"
+          },
+          {
+            "opt": "--no-run",
+            "param": "no_run"
+          },
+          {
+            "opt": "--steps",
+            "param": "steps"
+          },
+          {
+            "opt": "--seconds",
+            "param": "seconds"
+          },
+          {
+            "opt": "--tools",
+            "param": "tools"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.pause",
+      "title": "暂停自动运行",
+      "summary": "给对局置暂停标记，自动运行层在下一步之前停下。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/runtime.py",
+        "doc": "loop/README.md"
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "对局文件旁的 .runtime.pause",
+          "mode": "update"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "player",
+          "scheduler"
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "pause",
+          "{db}",
+          {
+            "opt": "--reason",
+            "param": "reason"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.resume",
+      "title": "解除暂停",
+      "summary": "解除暂停或停滞，可清零累计用量，可接着运行。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/runtime.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "verified",
+            "note": "接记忆库或方向台时只支持 GBII+CB"
+          }
+        ],
+        "runtime": [
+          "python",
+          "node"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "param:db",
+          "mode": "update",
+          "note": "及旁边的 .runtime.json、.runtime.pause"
+        }
+      ],
+      "permissions": {
+        "roles": [
+          "player",
+          "scheduler"
+        ]
+      },
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "handlers",
+            "text": "带 run 时与 loop.run 相同",
+            "checked_by": "player"
+          }
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "minLength": 1
+            },
+            "run": {
+              "type": "boolean"
+            },
+            "reset_budget": {
+              "type": "boolean"
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "tools": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "policy": {
+        "timeout_s": 1200
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "resume",
+          "{db}",
+          {
+            "opt": "--run",
+            "param": "run"
+          },
+          {
+            "opt": "--reset-budget",
+            "param": "reset_budget"
+          },
+          {
+            "opt": "--steps",
+            "param": "steps"
+          },
+          {
+            "opt": "--seconds",
+            "param": "seconds"
+          },
+          {
+            "opt": "--tools",
+            "param": "tools"
+          }
+        ]
+      }
+    },
+    {
+      "name": "loop.scoped_start",
+      "version": "1.1",
+      "title": "发起局部请求",
+      "summary": "发起或重用一个局部请求，只驱动这一个请求到完成或交还点，不取全局下一条指令。同一 request_id 原样重发取回原结果，内容不同则拒绝。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/scoped_runtime.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "declared",
+            "note": "只在离线样例宿主上验收过，真实宿主由 host 参数指定"
+          }
+        ],
+        "runtime": [
+          "python",
+          "jsonschema"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "宿主指定的局部请求隔离库",
+          "mode": "update"
+        },
+        {
+          "scope": "ledger",
+          "target": "宿主的正式对局库",
+          "mode": "update",
+          "note": "仅当请求为 publish 或 execute_one 且宿主的授权账放行时"
+        },
+        {
+          "scope": "memory",
+          "target": "宿主的记忆库",
+          "mode": "update",
+          "note": "仅限已获授权的计划发布或批次同步"
+        }
+      ],
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "host_grant",
+            "text": "publish、execute_one 会经宿主回调办理一次已授权的正式效果；宿主的执行器应另按 execute 级别登记和把关",
+            "checked_by": "player"
+          }
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "input",
+            "host"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "交给宿主工厂的项目目录"
+            },
+            "input": {
+              "description": "Spec JSON 文件路径或对象，格式见 loop/scoped.schema.json",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[^-]"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "schema",
+                    "request_id",
+                    "kind",
+                    "root",
+                    "allow",
+                    "limits"
+                  ]
+                }
+              ]
+            },
+            "host": {
+              "type": "string",
+              "pattern": "^[^\\s:-][^\\s:]*:[^\\s:]+$",
+              "description": "可信宿主工厂，写作 模块:函数。模块须在本工程目录内。经本目录调用必须写明，正式对局写 roles.integration.scoped_adapter:open_host（直接运行 loop/cli.py 时可省，缺省就是它）"
+            }
+          }
+        },
+        "example": {
+          "project": "tmp/scoped-demo",
+          "input": {
+            "schema": "ocs.scoped.request/1",
+            "request_id": "consult-017",
+            "kind": "consult",
+            "root": {
+              "level": "L3",
+              "target": "L3:D1",
+              "objective": "本回合能否按原方案保障桥头通路？",
+              "watch": [
+                "route"
+              ]
+            },
+            "allow": {
+              "levels": [
+                "L3",
+                "L2",
+                "L1"
+              ],
+              "targets": [
+                "L3:D1",
+                "L2:1",
+                "T1B"
+              ],
+              "tools": [
+                "transport.network"
+              ]
+            },
+            "limits": {
+              "steps": 12,
+              "decisions": 6,
+              "requests": 8,
+              "tools": 2,
+              "depth": 3,
+              "elapsed_ms": 15000
+            }
+          },
+          "host": "roles.integration.scoped_adapter:open_host"
+        }
+      },
+      "output": {
+        "format": "json",
+        "note": "Result。退出码 0 completed，10 waiting，11 held，12 limit，13 stale，14 rejected，15 unclear，16 cancelled，2 输入不合格，20 入口未实现，21 宿主出错。没有得到结果时输出 {error: {code, path, status}}，说明在 stderr。经统一入口调用时，得到 Result 即按成功返回，退出码和状态在 meta.exit；没有得到结果时报 E_TOOL，上述 {error} 在 detail.stdout",
+        "schema": {
+          "type": "object",
+          "required": [
+            "schema",
+            "request_id",
+            "rev",
+            "status",
+            "reason",
+            "usage",
+            "answer",
+            "resume_ref",
+            "commit_ref"
+          ],
+          "properties": {
+            "schema": {
+              "const": "ocs.scoped.result/1"
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rev": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "status": {
+              "enum": [
+                "completed",
+                "waiting",
+                "held",
+                "limit",
+                "stale",
+                "rejected",
+                "unclear",
+                "cancelled"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "usage": {
+              "type": "object"
+            },
+            "answer": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "resume_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "commit_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "身份、读点、授权和额度只来自宿主的登记，命令行和请求 JSON 都不能自授 execute",
+        "统一调用入口把 Result 的各种 status 都按成功（ok 为 true）返回，waiting、rejected、unclear 等不会报成失败，调用方须看 result.status 或 meta.exit",
+        "进程中断或超时后，已登记的外部调用可能已经发出，先用 loop.scoped_status 查看，再次 loop.scoped_start 只查原调用，不会重发",
+        "input 不收 -（标准输入），请给文件路径或对象"
+      ],
+      "policy": {
+        "timeout_s": 1200,
+        "concurrency": {
+          "mode": "serial",
+          "key": [
+            "project"
+          ]
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "scoped-start",
+          "{project}",
+          {
+            "param": "input",
+            "json_file": true
+          },
+          {
+            "opt": "--host",
+            "param": "host"
+          }
+        ],
+        "exits": {
+          "0": "completed",
+          "10": "waiting",
+          "11": "held",
+          "12": "limit",
+          "13": "stale",
+          "14": "rejected",
+          "15": "unclear",
+          "16": "cancelled"
+        }
+      }
+    },
+    {
+      "name": "loop.scoped_resume",
+      "version": "1.1",
+      "title": "续接局部请求",
+      "summary": "用户答复或外部回报到达后，凭原票据续接原请求的原帧。原样重送不重复推进，票据、rev 或读点不符即拒绝。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/scoped_runtime.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "declared",
+            "note": "只在离线样例宿主上验收过，真实宿主由 host 参数指定"
+          }
+        ],
+        "runtime": [
+          "python",
+          "jsonschema"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "宿主指定的局部请求隔离库",
+          "mode": "update"
+        },
+        {
+          "scope": "ledger",
+          "target": "宿主的正式对局库",
+          "mode": "update",
+          "note": "仅当请求为 publish 或 execute_one 且宿主的授权账放行时"
+        },
+        {
+          "scope": "memory",
+          "target": "宿主的记忆库",
+          "mode": "update",
+          "note": "仅限已获授权的计划发布或批次同步"
+        }
+      ],
+      "phases": {
+        "segments": "*",
+        "preconditions": [
+          {
+            "id": "host_grant",
+            "text": "publish、execute_one 会经宿主回调办理一次已授权的正式效果；宿主的执行器应另按 execute 级别登记和把关",
+            "checked_by": "player"
+          }
+        ]
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "input",
+            "host"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "交给宿主工厂的项目目录"
+            },
+            "input": {
+              "description": "Resume JSON 文件路径或对象，resume_ref 取自 waiting 的 Result",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[^-]"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "schema",
+                    "request_id",
+                    "rev",
+                    "resume_ref",
+                    "event"
+                  ]
+                }
+              ]
+            },
+            "host": {
+              "type": "string",
+              "pattern": "^[^\\s:-][^\\s:]*:[^\\s:]+$",
+              "description": "可信宿主工厂，写作 模块:函数。模块须在本工程目录内。经本目录调用必须写明，正式对局写 roles.integration.scoped_adapter:open_host（直接运行 loop/cli.py 时可省，缺省就是它）"
+            }
+          }
+        },
+        "example": {
+          "project": "tmp/scoped-demo",
+          "input": {
+            "schema": "ocs.scoped.resume/1",
+            "request_id": "ruling-018",
+            "rev": 2,
+            "resume_ref": "ticket-2",
+            "event": {
+              "schema": "ocs.scoped.event/1",
+              "request_id": "ruling-018",
+              "rev": 2,
+              "frame_id": "f1",
+              "call_id": "c2",
+              "event_id": "user:ruling-1",
+              "reply": {
+                "kind": "ruling",
+                "data": {
+                  "escalation_id": "esc1",
+                  "decision": "reject",
+                  "text": "保留原预备量，拒绝本次调拨。",
+                  "evidence": [
+                    "user:ruling-1"
+                  ]
+                }
+              }
+            }
+          },
+          "host": "roles.integration.scoped_adapter:open_host"
+        }
+      },
+      "output": {
+        "format": "json",
+        "note": "Result。退出码 0 completed，10 waiting，11 held，12 limit，13 stale，14 rejected，15 unclear，16 cancelled，2 输入不合格，20 入口未实现，21 宿主出错。没有得到结果时输出 {error: {code, path, status}}，说明在 stderr。经统一入口调用时，得到 Result 即按成功返回，退出码和状态在 meta.exit；没有得到结果时报 E_TOOL，上述 {error} 在 detail.stdout",
+        "schema": {
+          "type": "object",
+          "required": [
+            "schema",
+            "request_id",
+            "rev",
+            "status",
+            "reason",
+            "usage",
+            "answer",
+            "resume_ref",
+            "commit_ref"
+          ],
+          "properties": {
+            "schema": {
+              "const": "ocs.scoped.result/1"
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rev": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "status": {
+              "enum": [
+                "completed",
+                "waiting",
+                "held",
+                "limit",
+                "stale",
+                "rejected",
+                "unclear",
+                "cancelled"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "usage": {
+              "type": "object"
+            },
+            "answer": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "resume_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "commit_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "身份、读点、授权和额度只来自宿主的登记，命令行和请求 JSON 都不能自授 execute",
+        "裁决人和依据由宿主的登记核证，不采信信封自报",
+        "统一调用入口把 Result 的各种 status 都按成功（ok 为 true）返回，waiting、rejected、unclear 等不会报成失败，调用方须看 result.status 或 meta.exit",
+        "进程中断或超时后，已登记的外部调用可能已经发出，先用 loop.scoped_status 查看，再次 loop.scoped_start 只查原调用，不会重发",
+        "input 不收 -（标准输入），请给文件路径或对象"
+      ],
+      "policy": {
+        "timeout_s": 1200,
+        "concurrency": {
+          "mode": "serial",
+          "key": [
+            "project"
+          ]
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "scoped-resume",
+          "{project}",
+          {
+            "param": "input",
+            "json_file": true
+          },
+          {
+            "opt": "--host",
+            "param": "host"
+          }
+        ],
+        "exits": {
+          "0": "completed",
+          "10": "waiting",
+          "11": "held",
+          "12": "limit",
+          "13": "stale",
+          "14": "rejected",
+          "15": "unclear",
+          "16": "cancelled"
+        }
+      }
+    },
+    {
+      "name": "loop.scoped_status",
+      "version": "1.1",
+      "title": "查询局部请求",
+      "summary": "只读查询一个局部请求的进度、用量、待办和结果，不推进请求，不建文件。",
+      "side_effect": "read",
+      "source": {
+        "path": "loop/scoped_runtime.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "declared",
+            "note": "只在离线样例宿主上验收过，真实宿主由 host 参数指定"
+          }
+        ],
+        "runtime": [
+          "python",
+          "jsonschema"
+        ]
+      },
+      "permissions": {
+        "roles": [
+          "scheduler",
+          "player",
+          "reviewer"
+        ],
+        "min_permission": "none"
+      },
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "request_id",
+            "host"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "交给宿主工厂的项目目录"
+            },
+            "request_id": {
+              "type": "string",
+              "pattern": "^[^-]"
+            },
+            "host": {
+              "type": "string",
+              "pattern": "^[^\\s:-][^\\s:]*:[^\\s:]+$",
+              "description": "可信宿主工厂，写作 模块:函数。模块须在本工程目录内。经本目录调用必须写明，正式对局写 roles.integration.scoped_adapter:open_host（直接运行 loop/cli.py 时可省，缺省就是它）"
+            }
+          }
+        },
+        "example": {
+          "project": "tmp/scoped-demo",
+          "request_id": "consult-017",
+          "host": "roles.integration.scoped_adapter:open_host"
+        }
+      },
+      "output": {
+        "format": "json",
+        "note": "退出码 0 表示查询成功，请求本身的状态在 result.status。查询被拒时 11 held，12 limit，13 stale，14 rejected，2 输入不合格，20 入口未实现，21 宿主出错，输出 {error: {code, path, status}}，说明在 stderr。经统一入口调用时，查询被拒报 E_TOOL，上述 {error} 在 detail.stdout",
+        "schema": {
+          "type": "object",
+          "required": [
+            "request_id",
+            "rev",
+            "usage",
+            "pending",
+            "result"
+          ],
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rev": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "usage": {
+              "type": "object"
+            },
+            "pending": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "result": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "只核到席位，不核读点",
+        "身份、读点、授权和额度只来自宿主的登记，命令行和请求 JSON 都不能自授 execute"
+      ],
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "scoped-status",
+          "{project}",
+          "{request_id}",
+          {
+            "opt": "--host",
+            "param": "host"
+          }
+        ],
+        "exits": {
+          "0": "found"
+        }
+      }
+    },
+    {
+      "name": "loop.scoped_cancel",
+      "version": "1.1",
+      "title": "取消局部请求",
+      "summary": "取消一个局部请求。expected_rev 是取消者所见的 rev，不符即拒绝。已结束的请求返回原结果；正式效果可能已提交时先核一次原提交。",
+      "side_effect": "plan_write",
+      "source": {
+        "path": "loop/scoped_runtime.py",
+        "doc": "loop/README.md"
+      },
+      "compat": {
+        "modules": [
+          {
+            "module": "*",
+            "status": "declared",
+            "note": "只在离线样例宿主上验收过，真实宿主由 host 参数指定"
+          }
+        ],
+        "runtime": [
+          "python",
+          "jsonschema"
+        ]
+      },
+      "writes": [
+        {
+          "scope": "ledger",
+          "target": "宿主指定的局部请求隔离库",
+          "mode": "update"
+        },
+        {
+          "scope": "ledger",
+          "target": "宿主的正式对局库",
+          "mode": "update",
+          "note": "仅当核对可能已提交的正式效果时，按原恢复流程补记回执，不会首次执行"
+        }
+      ],
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "request_id",
+            "expected_rev",
+            "reason",
+            "host"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "pattern": "^[^-]",
+              "description": "交给宿主工厂的项目目录"
+            },
+            "request_id": {
+              "type": "string",
+              "pattern": "^[^-]"
+            },
+            "expected_rev": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reason": {
+              "type": "string",
+              "pattern": "^[^-\\s]",
+              "description": "记入审计"
+            },
+            "host": {
+              "type": "string",
+              "pattern": "^[^\\s:-][^\\s:]*:[^\\s:]+$",
+              "description": "可信宿主工厂，写作 模块:函数。模块须在本工程目录内。经本目录调用必须写明，正式对局写 roles.integration.scoped_adapter:open_host（直接运行 loop/cli.py 时可省，缺省就是它）"
+            }
+          }
+        },
+        "example": {
+          "project": "tmp/scoped-demo",
+          "request_id": "ruling-018",
+          "expected_rev": 2,
+          "reason": "改用其他方案",
+          "host": "roles.integration.scoped_adapter:open_host"
+        }
+      },
+      "output": {
+        "format": "json",
+        "note": "Result。退出码 16 cancelled 表示取消成功，0 completed 表示请求已经完成并返回该结果，10 waiting，11 held，12 limit，13 stale，14 rejected，15 unclear，2 输入不合格，20 入口未实现，21 宿主出错。没有得到结果时输出 {error: {code, path, status}}，说明在 stderr。经统一入口调用时，得到 Result 即按成功返回，退出码和状态在 meta.exit；没有得到结果时报 E_TOOL，上述 {error} 在 detail.stdout",
+        "schema": {
+          "type": "object",
+          "required": [
+            "schema",
+            "request_id",
+            "rev",
+            "status",
+            "reason",
+            "usage",
+            "answer",
+            "resume_ref",
+            "commit_ref"
+          ],
+          "properties": {
+            "schema": {
+              "const": "ocs.scoped.result/1"
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rev": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "status": {
+              "enum": [
+                "completed",
+                "waiting",
+                "held",
+                "limit",
+                "stale",
+                "rejected",
+                "unclear",
+                "cancelled"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "usage": {
+              "type": "object"
+            },
+            "answer": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "resume_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "commit_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "verification": {
+        "method": "unit_test",
+        "detail": "请使用示例输入核对结果，正式执行以当前局面和回放为准。"
+      },
+      "limits": [
+        "身份、读点、授权和额度只来自宿主的登记，命令行和请求 JSON 都不能自授 execute",
+        "统一调用入口把 Result 的各种 status 都按成功（ok 为 true）返回，waiting、rejected、unclear 等不会报成失败，调用方须看 result.status 或 meta.exit。取消成功是 cancelled",
+        "已发出的只读调用不撤回，迟到的回报拒收"
+      ],
+      "policy": {
+        "concurrency": {
+          "mode": "parallel"
+        }
+      },
+      "invoke": {
+        "kind": "cli",
+        "runtime": "python",
+        "script": "loop/cli.py",
+        "stdout": "json",
+        "argv": [
+          "scoped-cancel",
+          "{project}",
+          "{request_id}",
+          {
+            "opt": "--expected-rev",
+            "param": "expected_rev"
+          },
+          {
+            "opt": "--reason",
+            "param": "reason"
+          },
+          {
+            "opt": "--host",
+            "param": "host"
+          }
+        ],
+        "exits": {
+          "0": "completed",
+          "10": "waiting",
+          "11": "held",
+          "12": "limit",
+          "13": "stale",
+          "14": "rejected",
+          "15": "unclear",
+          "16": "cancelled"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "expected_seq": 4,
+  "source": "demo:review",
+  "reason": "重估后续通行条件，保留正在等待的决定",
+  "changes": [
+    {
+      "id": "S1",
+      "expect_rev": 1,
+      "data": {"intent": "先核实桥头道路可供后续单位使用，再决定是否追加兵力"},
+      "note": "## 决策依据\n\n一次突袭成功仍需核实后续通路。"
+    }
+  ],
+  "support_file": "support.csv"
+}

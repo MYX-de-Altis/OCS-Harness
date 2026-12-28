@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="94" viewBox="0 0 470 94" role="img" aria-label="OCS Harness">
+<style>text{fill:#152b47;font-family:"Segoe UI",Arial,sans-serif}@media(prefers-color-scheme:dark){text{fill:#f0f6ff}}</style>
+<path fill="#193756" stroke="#4896c0" stroke-width="2" d="M50 3L89 25V69L50 91L11 69V25Z"/>
+<path fill="none" stroke="#5587a3" stroke-width="1.6" d="M11 25L50 47L89 25M50 47V91M11 69L89 25M11 25L89 69M50 3V47"/>
+<path fill="none" stroke="#95d8e1" stroke-width="4" d="M19 58Q43 30 50 48T81 36"/>
+<path fill="#f0b656" stroke="#193756" stroke-width="2" d="M50 10L65 70L50 58L35 70Z"/>
+<path fill="#fff" d="M50 10V58L35 70Z"/>
+<text x="111" y="67" font-size="61" font-weight="750" letter-spacing="1">OCS</text>
+<text x="252" y="67" font-size="59" font-weight="400" letter-spacing="1">Harness</text>
+</svg>

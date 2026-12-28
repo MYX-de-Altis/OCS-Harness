@@ -1,0 +1,13 @@
+{
+  "id": "U1",
+  "level": "L1",
+  "rev": 1,
+  "title": "占领下游渡口",
+  "parent": "Q1",
+  "parent_rev": 1,
+  "issued_by": "L2:1",
+  "window": {"from": {"turn": 1, "sop": 7}, "deadline": {"turn": 1, "sop": 8}},
+  "criteria": [{"id": "ford", "text": "控制 D10.10", "condition": {"control": "D10.10", "by": "Axis"}}],
+  "bind": {"item": "ford", "invalidate": ["L2:1"]},
+  "note": "09.08 测试夹具，虚构数据"
+}

@@ -1,0 +1,14 @@
+{
+  "game_id": "SOLO-demo",
+  "title": "双方本机代管的试算：每方一个目录，互不可见",
+  "game": "Demo",
+  "mode": "simulation",
+  "sides": ["Axis", "Allied"],
+  "seats": {
+    "Axis": {"control": "harness", "permission": "plan_only", "stop": {"turn": 1, "sop": 8}},
+    "Allied": {"control": "harness", "permission": "plan_only"}
+  },
+  "bindings": {},
+  "start": {"turn": 1, "sop": 2, "first": "Axis"},
+  "components": {"memory": {"enabled": false}, "executor": {"kind": "manual"}}
+}

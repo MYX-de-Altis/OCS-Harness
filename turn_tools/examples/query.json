@@ -1,0 +1,42 @@
+{
+  "ctx": {
+    "schema": "ocs.handoff/1",
+    "game_id": "offline-1",
+    "game": "DEMO",
+    "side": "Axis",
+    "sides": [
+      "Axis",
+      "Allied"
+    ],
+    "viewer": "Axis",
+    "actor": "Axis",
+    "branch": "query-only",
+    "mode": "trial",
+    "permission": "plan_only",
+    "clock": {
+      "turn": 1,
+      "sop": 7,
+      "first": "Axis"
+    },
+    "point": "start",
+    "instruction_id": "7-SURVEY",
+    "snapshot": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "module_id": "gbii-cb-6.22.0",
+    "scenario_id": "offline",
+    "pack_id": "gbii-cb-6.22.0",
+    "pack_version": "1.0.0",
+    "rules_rev": "trial-1",
+    "memory_seq": null,
+    "plans": {}
+  },
+  "args": {
+    "origin": "A",
+    "destination": "C",
+    "kind": "rail",
+    "amount": 2,
+    "unit": "T",
+    "reserved": {
+      "AB": 1
+    }
+  }
+}

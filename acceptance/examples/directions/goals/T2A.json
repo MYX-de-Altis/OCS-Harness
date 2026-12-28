@@ -1,0 +1,13 @@
+{
+  "id": "T2A",
+  "level": "L1",
+  "rev": 1,
+  "title": "扩张阶段前出两格",
+  "parent": "P2",
+  "parent_rev": 1,
+  "issued_by": "L2:1",
+  "window": {"from": {"turn": 1, "sop": 14}, "deadline": {"turn": 1, "sop": 16}},
+  "criteria": [{"id": "ahead", "text": "控制 B22.27", "condition": {"control": "B22.27", "by": "Axis"}}],
+  "bind": {"item": "exploit", "invalidate": ["L2:1"]},
+  "note": "09.08 测试夹具，虚构数据"
+}

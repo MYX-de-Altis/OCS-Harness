@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "说明": "保留和分支隔离策略。改这里即可调整，代码不写死分支名。",
+  "formal_branches": ["main"],
+  "keep": {
+    "annotation": "永久保留，只追加；更正用 supersedes",
+    "usage": "永久保留",
+    "io": "归档后可清原文，保留指纹",
+    "snapshot": "归档后可清",
+    "archive": "登记永久保留；导出目录由玩家保管"
+  },
+  "prune_requires": "覆盖到清理点且指纹仍相符的归档",
+  "trial_branches": "可用 drop-branch 整体删除旁库内容；正式分支拒绝",
+  "sources": "调度器库、记忆库、批次目录一律只读，本模块不清理、不改写"
+}

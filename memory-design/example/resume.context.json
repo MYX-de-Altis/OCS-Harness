@@ -1,0 +1,116 @@
+{
+  "generated_example": true,
+  "profile": "resume",
+  "scope": "DEMO/main",
+  "seq": 4,
+  "viewer": "Axis",
+  "focus": "A1",
+  "snapshot": "DEMO:4",
+  "ruleset": "RULESET@1",
+  "source_revisions": {
+    "RULESET": 1,
+    "CAM": 1,
+    "ORDER": 1,
+    "G1": 1,
+    "G2": 1,
+    "D1": 1,
+    "S1": 1,
+    "P1": 1,
+    "T1B": 1,
+    "A1": 1
+  },
+  "time": {
+    "game_turn": 1,
+    "phase": 7,
+    "turn_owner": "Axis",
+    "segment_actor": "Axis",
+    "decision_actor": "Allied"
+  },
+  "inherit": [
+    {
+      "from": "CAM",
+      "value": "我方仅作计划，对方由人决定。"
+    },
+    {
+      "from": "ORDER",
+      "value": "不代选，D1 保留 2T。"
+    },
+    {
+      "from": "G1",
+      "value": "保持主通道。"
+    },
+    {
+      "from": "G2",
+      "value": "兼顾侧翼通路。"
+    },
+    {
+      "from": "D1",
+      "value": "任务仍归中央方向。"
+    },
+    {
+      "from": "S1",
+      "value": "先开桥头，留后续机动力。"
+    },
+    {
+      "from": "P1",
+      "value": "本回合移动阶段结束前可通行，方向预算 4T。"
+    },
+    {
+      "from": "T1B",
+      "value": "清空守军后仍需核通行，当前分支遇守方选择即停。"
+    }
+  ],
+  "rules": [
+    [
+      "R2",
+      "突袭属移动环节。"
+    ],
+    [
+      "R8",
+      "突袭耗 3 MP，继续移动资格待战果。"
+    ],
+    [
+      "R9",
+      "先处理守方支付决定，未到 AR 与奇袭。"
+    ],
+    [
+      "R12",
+      "守方可选择不支付并减半防守。"
+    ],
+    [
+      "R10",
+      "若考虑内部储备，须另查常规来源和储备状态。"
+    ]
+  ],
+  "facts": {
+    "from": "A1",
+    "mp_left": 2,
+    "confirmed_payment": {
+      "event": "T1.OR1.pay",
+      "amount_T": 1,
+      "source": "B13.30"
+    },
+    "dice": [],
+    "source_T": 3,
+    "held_for_task_T": 1,
+    "held_for_followup_T": 2,
+    "free_T": 0
+  },
+  "pending": {
+    "actor": "Allied",
+    "choice": "defender_supply",
+    "combat": "OR1",
+    "attacker_paid_event": "T1.OR1.pay"
+  },
+  "excluded": [
+    "INT1 敌情推测对当前待决没有帮助",
+    "D2、S2 非当前行动所需"
+  ],
+  "missing": [
+    "缺对方答复",
+    "缺经验证的完整存档、专规、9.5 和 12.3 等条款，示例不可提交"
+  ],
+  "result": "WAIT",
+  "next": "只向守方索取本次防御补给决定，未得到答复不继续。",
+  "allowed_executor_actions": []
+}

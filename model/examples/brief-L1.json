@@ -1,0 +1,22 @@
+{
+  "max_chars": 2400,
+  "fixed_ids": ["FIX0"],
+  "parts": [
+    {
+      "section": "T1", "source_ref": "demo:14-MODEL", "viewer": "Axis", "snapshot": "snap0", "required": true,
+      "body": {
+        "target": "bridge", "clock": {"turn": 1, "sop": 7, "first": "Axis"},
+        "actor": "Axis", "permission": "plan_only", "constraints": ["不得写盘"],
+        "grounds": "first", "changed": {}, "remaining": 3
+      }
+    },
+    {
+      "section": "T2", "source_ref": "demo:candidates", "viewer": "Axis", "snapshot": "snap0", "required": true,
+      "body": {
+        "candidates": [{"id": "north", "evidence": ["demo:map:1"]}, {"id": "south", "evidence": ["demo:map:2"]}],
+        "excluded": [], "gaps": [], "costs": {"north": {"T": 1}, "south": {"T": 2}},
+        "deadlines": {"turn": 1, "sop": 8}, "scope": "仅比较两条试算路线"
+      }
+    }
+  ]
+}

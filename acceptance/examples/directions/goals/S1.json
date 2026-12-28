@@ -1,0 +1,20 @@
+{
+  "id": "S1",
+  "level": "L3",
+  "rev": 1,
+  "title": "D1 方向：先开桥头通路，再取 C30.10",
+  "parent": "G1",
+  "issued_by": "L3:D1",
+  "authority": ["player", "L3:D1"],
+  "window": {"deadline": {"turn": 5, "sop": 33}},
+  "criteria": [
+    {"id": "m1", "text": "第 1 回合移动结束前打开桥头通路", "milestone": true,
+     "by": {"turn": 1, "sop": 8}, "condition": {"goal": "P1", "is": "achieved"}},
+    {"id": "m2", "text": "第 3 回合结束前控制 C30.10", "milestone": true,
+     "by": {"turn": 3, "sop": 33}, "condition": {"control": "C30.10", "by": "Axis"}},
+    {"id": "exploit", "text": "扩张阶段后续部队前出（非必要）", "required": false,
+     "by": {"turn": 1, "sop": 16}, "condition": {"goal": "P2", "is": "achieved"}}
+  ],
+  "bind": {"plan": "L3:D1", "invalidate": ["L3:D1"]},
+  "note": "09.08 测试夹具，虚构数据"
+}
